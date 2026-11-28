@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using UnityEngine;
-using TheLastSasak.Items.Modifiers;
 
 namespace TheLastSasak.Items.Definitions
 {
@@ -13,25 +11,15 @@ namespace TheLastSasak.Items.Definitions
         [Tooltip("ID child visual di bawah ArmorSocket bila menggunakan pergantian mesh.")]
         [SerializeField] private string armorVisualId;
 
-        [Header("Gameplay Info & Modifiers")]
+        [Header("Gameplay Info")]
         [TextArea(2, 4)]
         [SerializeField] private string armorDescription;
-        [SerializeField] private List<StatModifier> statModifiers = new List<StatModifier>();
 
         // Alias kompatibilitas
         public string ArmorId => ItemId;
         public Material ArmorMaterial => armorMaterial;
         public string ArmorVisualId => armorVisualId;
         public string ArmorDescription => string.IsNullOrWhiteSpace(armorDescription) ? Description : armorDescription;
-        public override IReadOnlyList<StatModifier> StatModifiers => statModifiers;
-
-        public IEnumerable<StatModifier> GetScopedModifiers()
-        {
-            for (int i = 0; i < statModifiers.Count; i++)
-            {
-                yield return statModifiers[i].WithSource(ItemId);
-            }
-        }
 
         protected override void OnValidate()
         {

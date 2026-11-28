@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using UnityEngine;
-using TheLastSasak.Items.Modifiers;
 
 namespace TheLastSasak.Items.Definitions
 {
@@ -12,21 +10,11 @@ namespace TheLastSasak.Items.Definitions
         [SerializeField] private string passiveDescription;
         [Tooltip("Visual khusus artefak di UI/HUD (jika berbeda dari Icon utama).")]
         [SerializeField] private Sprite artifactVisual;
-        [SerializeField] private List<StatModifier> statModifiers = new List<StatModifier>();
 
         // Alias kompatibilitas
         public string ArtifactId => ItemId;
         public string PassiveDescription => string.IsNullOrWhiteSpace(passiveDescription) ? Description : passiveDescription;
         public Sprite ArtifactVisual => artifactVisual != null ? artifactVisual : Icon;
-        public override IReadOnlyList<StatModifier> StatModifiers => statModifiers;
-
-        public IEnumerable<StatModifier> GetScopedModifiers()
-        {
-            for (int i = 0; i < statModifiers.Count; i++)
-            {
-                yield return statModifiers[i].WithSource(ItemId);
-            }
-        }
 
         protected override void OnValidate()
         {

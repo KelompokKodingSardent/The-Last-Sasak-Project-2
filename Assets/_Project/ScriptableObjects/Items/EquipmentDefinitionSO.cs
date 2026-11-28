@@ -7,8 +7,18 @@ namespace TheLastSasak.Items.Definitions
     public abstract class EquipmentDefinitionSO : ItemDefinitionSO
     {
         [Header("Stat Modifiers")]
-        [SerializeField] private List<StatModifier> statModifiers = new List<StatModifier>();
+        [SerializeField] protected List<StatModifier> statModifiers = new List<StatModifier>();
 
         public virtual IReadOnlyList<StatModifier> StatModifiers => statModifiers;
+
+        public IEnumerable<StatModifier> GetScopedModifiers()
+        {
+            if (statModifiers == null) yield break;
+
+            for (int i = 0; i < statModifiers.Count; i++)
+            {
+                yield return statModifiers[i].WithSource(ItemId);
+            }
+        }
     }
 }
