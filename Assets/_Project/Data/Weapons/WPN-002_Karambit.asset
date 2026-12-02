@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adf9bda4b0f24474cbaeed9953e84eaa, type: 3}
+  m_Name: WPN-002_Karambit
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.WeaponDefinitionSO
+  itemId: wpn-002
+  displayName: Karambit
+  description: Backstabs guarantee Critical Hit and restore +10% Dash stamina
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers: []
+  weaponType: 1
+  englishName: Karambit
+  culturalOrigin: Minangkabau
+  rarity: 0
+  unlockLevel: 1
+  baseDamage: 7
+  attackSpeed: 1.9
+  range: 1.3
+  critChance: 0.25
+  critMultiplier: 2
+  parryType: 0
+  uniqueMechanic: Backstabs guarantee Critical Hit and restore +10% Dash stamina
+  activeSkillName: Cakar Harimau
+  activeSkillDescription: Rapid 4-hit flurry + backward step
+  maxUpgradeLevel: 10
+  source: Starter forge / Level 1 drops
+  loreId: LOR-W02
+  flavorText: Kuku harimau tersembunyi yang merobek nadi dalam sekejap.
+  comboChain: []
+  animatorOverride: {fileID: 0}
+  weaponVisualId: Karambit
+  weaponDescription: Kuku harimau tersembunyi yang merobek nadi dalam sekejap.
+  baseModifiers:
+  - statType: 1
+    operation: 0
+    value: 7
+    sourceId: 
+  - statType: 2
+    operation: 1
+    value: 0.9
+    sourceId: 

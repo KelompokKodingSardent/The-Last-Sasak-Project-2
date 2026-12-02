@@ -38,6 +38,19 @@ namespace TheLastSasak.Items.Definitions
             maxStackSize = Mathf.Max(1, enforcedStackSize);
         }
 
+        /// <summary>Populates identity fields from editor tooling / batch generators.</summary>
+        public void SetIdentity(string id, string name, string desc)
+        {
+            itemId = id;
+            displayName = name;
+            description = desc;
+        }
+
+        public void SetIcon(Sprite sprite)
+        {
+            icon = sprite;
+        }
+
         protected virtual void OnValidate()
         {
             if (!string.IsNullOrEmpty(itemId))

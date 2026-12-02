@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5dd5181ea344a76428bc87964722af6d, type: 3}
+  m_Name: ARM-002_Sisik_Raja_Purba
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.ArmorDefinitionSO
+  itemId: arm-002
+  displayName: Sisik Raja Purba
+  description: Sisik purba yang mengunci tekat di setiap parry sempurna.
+  icon: {fileID: 0}
+  category: 1
+  maxStackSize: 1
+  statModifiers:
+  - statType: 0
+    operation: 1
+    value: 0.1
+    sourceId: 
+  - statType: 1
+    operation: 1
+    value: 0.2
+    sourceId: 
+  - statType: 3
+    operation: 1
+    value: 0.25
+    sourceId: 
+  - statType: 6
+    operation: 1
+    value: -0.1
+    sourceId: 
+  - statType: 2
+    operation: 1
+    value: -0.05
+    sourceId: 
+  englishName: Komodo Scale Armor
+  culturalOrigin: Nusa Tenggara
+  rarity: 1
+  source: Level 2 drops
+  unlockLevel: 2
+  modHP: 0.1
+  modSTR: 0.2
+  modDEF: 0.25
+  modSPD: -0.1
+  modRange: -0.2
+  modAttackSpeed: -0.05
+  bonusCDR: 0
+  drawback: Shortened attack range
+  specialSkill: +5% STR per consecutive Perfect Parry without taking damage
+  skillCap: +100% STR
+  synergyArtifactIds:
+  - ART-003
+  - ART-009
+  loreId: L-ARM-02
+  flavorText: Sisik purba yang mengunci tekat di setiap parry sempurna.
+  armorMaterial: {fileID: 0}
+  armorVisualId: Sisik_Raja_Purba
+  armorDescription: Sisik purba yang mengunci tekat di setiap parry sempurna.

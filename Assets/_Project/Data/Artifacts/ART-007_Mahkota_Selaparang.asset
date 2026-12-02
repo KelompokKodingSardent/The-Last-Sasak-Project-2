@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a707c3e773408f41926e2efd928b152, type: 3}
+  m_Name: ART-007_Mahkota_Selaparang
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.ArtifactDefinitionSO
+  itemId: art-007
+  displayName: Mahkota Selaparang
+  description: Nullifies equipped Armor Drawback and boosts Armor positive stats
+    by +50% when at Full HP
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers: []
+  culturalOrigin: Lombok
+  rarity: 3
+  trigger: Passive
+  effectDescription: Nullifies equipped Armor Drawback and boosts Armor positive
+    stats by +50% when at Full HP
+  effectValue: 0.5
+  duration: 0
+  cooldown: 0
+  stackCap: 1
+  bossRule: Drawback nullify disabled during Selak Gumi P3
+  synergyIds:
+  - ARM-001
+  - ARM-006
+  antiSynergyIds: []
+  source: Selaparang vault
+  visualDesign: Crown of cracked gold
+  loreId: L-ART-07
+  flavorText: Mahkota yang memaafkan kelemahan zirah selama darah penuh.
+  passiveDescription: Nullifies equipped Armor Drawback and boosts Armor positive
+    stats by +50% when at Full HP
+  artifactVisual: {fileID: 0}

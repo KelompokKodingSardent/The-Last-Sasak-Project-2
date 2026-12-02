@@ -21,7 +21,38 @@ public class GroundTelegraphView : MonoBehaviour
     private void Awake()
     {
         _propBlock = new MaterialPropertyBlock();
+        EnsureRuntimeVisual();
         Hide();
+    }
+
+    public void EnsureRuntimeVisual()
+    {
+        if (visualRoot != null && outerBoundTransform != null && fillProgressTransform != null && fillRenderer != null)
+            return;
+
+        visualRoot = new GameObject("TelegraphVisual");
+        visualRoot.transform.SetParent(transform, false);
+
+        GameObject outer = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        outer.name = "Outer";
+        Object.Destroy(outer.GetComponent<Collider>());
+        outer.transform.SetParent(visualRoot.transform, false);
+        outer.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        outerBoundTransform = outer.transform;
+
+        GameObject fill = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        fill.name = "Fill";
+        Object.Destroy(fill.GetComponent<Collider>());
+        fill.transform.SetParent(visualRoot.transform, false);
+        fill.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        fillProgressTransform = fill.transform;
+        fillRenderer = fill.GetComponent<Renderer>();
+
+        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+        if (shader == null)
+            shader = Shader.Find("Unlit/Color");
+        if (shader != null && fillRenderer != null)
+            fillRenderer.sharedMaterial = new Material(shader);
     }
 
     public void Show(AttackSwingStep step, bool canBeParried)

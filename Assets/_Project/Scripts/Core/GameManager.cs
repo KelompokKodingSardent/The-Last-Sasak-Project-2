@@ -7,9 +7,9 @@ public class GameManager : MonoBehaviour
 
     [Header("Scene Names")]
     public string MainMenuScene = "MainMenu";
-    public string HubScene = "Hub";
-    public string CombatScene = "CombatTest";
-    public string ForestRunScene = "ForestRun";
+    public string HubScene = "MainMenu";
+    public string CombatScene = "EndlessArena";
+    public string ForestRunScene = "EndlessArena";
 
     public GameState CurrentState { get; private set; } = GameState.MainMenu;
     public RunId CurrentRunId { get; private set; }

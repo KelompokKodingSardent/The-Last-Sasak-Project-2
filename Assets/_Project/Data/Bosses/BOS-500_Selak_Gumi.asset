@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb11c5288c282964d9073c2dfb0ef7ac, type: 3}
+  m_Name: BOS-500_Selak_Gumi
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinitionSO
+  designId: BOS-500
+  englishName: The Absolute Parasite
+  levelIndex: 5
+  areaName: Pesisir Absolut
+  tier: 3
+  role: 7
+  hpMultiplier: 34.99699
+  damageMultiplier: 8.015385
+  attackPattern: Six asphalt tentacle pillars, Lover Clones, cinematic climax
+  telegraph: Ring AoEs + clone touch glitches
+  weakness: Sever tentacles / core windows
+  resistance: Phase shifts
+  immunities: 
+  dropTableId: DRP-B05
+  loreId: L-BOS-500
+  designNote: The Absolute Parasite
+  title: The Absolute Parasite
+  phaseCount: 3
+  phase1Desc: 'P1 The Ashen Weave: 6 asphalt tentacle pillars emitting jump/dash
+    Ring AoEs.'
+  phase2Desc: 'P2 The Phantom Guilt at 50% HP: Core opens, Lover Clones invert controls
+    & glitch screen for 3s on touch.'
+  phase3Desc: 'P3 The Cinematic Climax at 5% HP: Player gains Tindih Terakhir (Infinite
+    Dash & One-Hit-Kill per tentacle) to sever all tentacles and strike the Core.'
+  enrageTimer: 600
+  targetCombatSeconds: 360
+  mainReward: DRP-B05
+  DisplayName: Selak Gumi
+  Archetype: 3
+  MaxHealth: 5813.0005
+  MoveSpeed: 4.2
+  DetectRange: 12
+  AttackRange: 1.8
+  AttackDamage: 156.3
+  AttackCooldown: 1.2
+  ExpReward: 1500
+  SoulsReward: 600
+  Attack: {fileID: 0}
+  IdealCombatDistance: 2
+  SpacingTolerance: 0.45
+  StrafeSpeed: 2.2
+  RepositionSpeed: 3.6
+  RotationSpeed: 12
+  StaggerPunishDuration: 2
+  AttackDecisionDelay: {x: 0.25, y: 0.55}
+  PreferredZone: 0
+  FlankAngle: 95
+  AllowRearFlank: 0
+  PlayerFacingAvoidAngle: 45
+  FlankRepositionChance: 0.65
+  CanSideDash: 0
+  SideDashDistance: 2.2
+  SideDashDuration: 0.18
+  SideDashCooldown: 2.6
+  SeparationRadius: 1.35
+  SeparationStrength: 2.4
+  MinSafeDistance: 0
+  RequireLineOfSight: 0
+  ObstacleLayerMask:
+    serializedVersion: 2
+    m_Bits: 0
+  BaseStaggerResistance: 0
+  HasFrontalGuard: 0
+  FrontalGuardAngle: 110
+  IsEliteOrBoss: 1
+  StaggerGrowthPerBreak: 0.2
+  BossStages: []
+  AttackPatterns: []

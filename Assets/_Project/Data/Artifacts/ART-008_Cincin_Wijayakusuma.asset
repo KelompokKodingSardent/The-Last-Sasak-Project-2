@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a707c3e773408f41926e2efd928b152, type: 3}
+  m_Name: ART-008_Cincin_Wijayakusuma
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.ArtifactDefinitionSO
+  itemId: art-008
+  displayName: Cincin Wijayakusuma
+  description: Revive at 100% HP + 500% DMG AoE wipeout, once per run
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers: []
+  culturalOrigin: Jawa
+  rarity: 4
+  trigger: On Fatal Damage
+  effectDescription: Revive at 100% HP + 500% DMG AoE wipeout, once per run
+  effectValue: 5
+  duration: 0
+  cooldown: 0
+  stackCap: 1
+  bossRule: AoE deals 150% only to final boss core
+  synergyIds:
+  - ARM-003
+  - ARM-009
+  antiSynergyIds:
+  - ART-011
+  source: Once-per-run destined drop
+  visualDesign: Flower-ring bloom VFX
+  loreId: L-ART-08
+  flavorText: Bunga yang mekar sekali di ambang kematian.
+  passiveDescription: Revive at 100% HP + 500% DMG AoE wipeout, once per run
+  artifactVisual: {fileID: 0}

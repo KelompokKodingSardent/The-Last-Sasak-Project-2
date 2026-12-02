@@ -57,6 +57,15 @@ public class TimeEffectController : MonoBehaviour
         Instance?.Run(duration);
     }
 
+    public static void Play(float duration, float timeScale)
+    {
+        PlayRequest(new HitstopRequest(duration, timeScale, priority: 1));
+    }
+
+    public static void PlayMeleeHit() => Play(0.04f, 0.02f);
+    public static void PlayCritHit() => Play(0.05f, 0.02f);
+    public static void PlayParryHit() => Play(0.06f, 0.02f);
+
     public static void PlayRequest(HitstopRequest request)
     {
         Instance?.EnqueueHitstop(request);

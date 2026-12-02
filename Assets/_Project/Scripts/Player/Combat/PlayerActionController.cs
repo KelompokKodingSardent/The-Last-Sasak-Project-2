@@ -1,5 +1,6 @@
 // PlayerActionController.cs
 using UnityEngine;
+using TheLastSasak.Items.Equipment;
 
 public enum PlayerActionState
 {
@@ -20,6 +21,7 @@ public class PlayerActionController : MonoBehaviour
     ParryController parry;
     PlayerMotor motor;
     Health health;
+    EquipmentController equipment;
 
     void Awake()
     {
@@ -29,6 +31,7 @@ public class PlayerActionController : MonoBehaviour
         parry = GetComponent<ParryController>();
         motor = GetComponent<PlayerMotor>();
         health = GetComponent<Health>();
+        equipment = GetComponent<EquipmentController>();
     }
 
     void OnEnable()
@@ -47,6 +50,9 @@ public class PlayerActionController : MonoBehaviour
     {
         if (State == PlayerActionState.Dead || input == null)
             return;
+
+        if (equipment != null && input.WeaponSlotPressed >= 0)
+            equipment.TrySwitchWeaponSlot(input.WeaponSlotPressed);
 
         if ((input.DodgePressed || input.HasBufferedAction(BufferedActionType.Dodge)) && CanEnter(PlayerActionState.Dodging))
         {

@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96243e6ea5ec2c549b11d94e7acebc31, type: 3}
+  m_Name: DRP-103_ENM-103_Drops
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Data.DropTableSO
+  id: DRP-103
+  displayName: ENM-103 Drops
+  entries:
+  - sourceType: 0
+    sourceId: ENM-103
+    itemId: CUR-001
+    weight: 70
+    minQty: 2
+    maxQty: 6
+    pityRule: 
+  - sourceType: 0
+    sourceId: ENM-103
+    itemId: WPN-RANDOM-COMMON
+    weight: 15
+    minQty: 1
+    maxQty: 1
+    pityRule: 'Pity: guaranteed uncommon after 12 dry kills'
+  - sourceType: 0
+    sourceId: ENM-103
+    itemId: ART-RANDOM
+    weight: 10
+    minQty: 1
+    maxQty: 1
+    pityRule: 
+  - sourceType: 0
+    sourceId: ENM-103
+    itemId: ARM-RANDOM
+    weight: 5
+    minQty: 1
+    maxQty: 1
+    pityRule: 

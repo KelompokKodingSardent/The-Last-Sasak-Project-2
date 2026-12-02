@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5dd5181ea344a76428bc87964722af6d, type: 3}
+  m_Name: ARM-009_Kebaya_Ombak_Selatan
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.ArmorDefinitionSO
+  itemId: arm-009
+  displayName: Kebaya Ombak Selatan
+  description: Kebaya ombak yang merawat napas di tepi kehancuran.
+  icon: {fileID: 0}
+  category: 1
+  maxStackSize: 1
+  statModifiers:
+  - statType: 0
+    operation: 1
+    value: 0.3
+    sourceId: 
+  - statType: 1
+    operation: 1
+    value: -0.15
+    sourceId: 
+  - statType: 3
+    operation: 1
+    value: 0.2
+    sourceId: 
+  englishName: Southern Sea Robe
+  culturalOrigin: Selatan
+  rarity: 2
+  source: Level 5 shore shrine
+  unlockLevel: 5
+  modHP: 0.3
+  modSTR: -0.15
+  modDEF: 0.2
+  modSPD: 0
+  modRange: 0
+  modAttackSpeed: 0
+  bonusCDR: 0.3
+  drawback: Takes 2.0x Fire/Volcanic damage
+  specialSkill: Standing still for 2s in combat heals 2% Max HP/sec
+  skillCap: 2%/sec
+  synergyArtifactIds:
+  - ART-008
+  - ART-012
+  loreId: L-ARM-09
+  flavorText: Kebaya ombak yang merawat napas di tepi kehancuran.
+  armorMaterial: {fileID: 0}
+  armorVisualId: Kebaya_Ombak_Selatan
+  armorDescription: Kebaya ombak yang merawat napas di tepi kehancuran.

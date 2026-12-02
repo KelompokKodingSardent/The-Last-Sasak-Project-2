@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5dd5181ea344a76428bc87964722af6d, type: 3}
+  m_Name: ARM-001_Zirah_Bulu_Beruang
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.ArmorDefinitionSO
+  itemId: arm-001
+  displayName: Zirah Bulu Beruang
+  description: Bulutangkis kutukan rimba yang memacu darah pemburu.
+  icon: {fileID: 0}
+  category: 1
+  maxStackSize: 1
+  statModifiers:
+  - statType: 1
+    operation: 1
+    value: 0.15
+    sourceId: 
+  - statType: 3
+    operation: 1
+    value: -0.3
+    sourceId: 
+  - statType: 6
+    operation: 1
+    value: 0.2
+    sourceId: 
+  - statType: 2
+    operation: 1
+    value: 0.15
+    sourceId: 
+  englishName: Bear Fur Armor
+  culturalOrigin: Kalimantan
+  rarity: 0
+  source: Hub tailor
+  unlockLevel: 1
+  modHP: 0
+  modSTR: 0.15
+  modDEF: -0.3
+  modSPD: 0.2
+  modRange: 0
+  modAttackSpeed: 0.15
+  bonusCDR: 0.1
+  drawback: Fragile against heavy hits
+  specialSkill: Reduce active CD by 0.5s per kill
+  skillCap: 1s min CD
+  synergyArtifactIds:
+  - ART-006
+  - ART-007
+  loreId: L-ARM-01
+  flavorText: Bulutangkis kutukan rimba yang memacu darah pemburu.
+  armorMaterial: {fileID: 0}
+  armorVisualId: Zirah_Bulu_Beruang
+  armorDescription: Bulutangkis kutukan rimba yang memacu darah pemburu.

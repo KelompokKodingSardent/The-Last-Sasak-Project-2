@@ -20,5 +20,10 @@ namespace TheLastSasak.Items.Definitions
                 yield return statModifiers[i].WithSource(ItemId);
             }
         }
+
+        protected void SetStatModifiers(List<StatModifier> modifiers)
+        {
+            statModifiers = modifiers ?? new List<StatModifier>();
+        }
     }
 }

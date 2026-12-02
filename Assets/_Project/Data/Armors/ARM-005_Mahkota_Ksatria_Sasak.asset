@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5dd5181ea344a76428bc87964722af6d, type: 3}
+  m_Name: ARM-005_Mahkota_Ksatria_Sasak
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.ArmorDefinitionSO
+  itemId: arm-005
+  displayName: Mahkota Ksatria Sasak
+  description: Mahkota tipis ksatria yang menukar zirah dengan keberanian.
+  icon: {fileID: 0}
+  category: 1
+  maxStackSize: 1
+  statModifiers:
+  - statType: 0
+    operation: 1
+    value: 0.25
+    sourceId: 
+  - statType: 1
+    operation: 1
+    value: 0.25
+    sourceId: 
+  - statType: 3
+    operation: 1
+    value: -0.4
+    sourceId: 
+  - statType: 6
+    operation: 1
+    value: 0.15
+    sourceId: 
+  - statType: 2
+    operation: 1
+    value: 0.15
+    sourceId: 
+  englishName: Sasak Knight Armor
+  culturalOrigin: Lombok
+  rarity: 3
+  source: Level 4 knight vault
+  unlockLevel: 4
+  modHP: 0.25
+  modSTR: 0.25
+  modDEF: -0.4
+  modSPD: 0.15
+  modRange: 0
+  modAttackSpeed: 0.15
+  bonusCDR: 0.1
+  drawback: Severe DEF penalty
+  specialSkill: Instant execution on next hit after 25 Perfect Parries (1x per encounter;
+    25% Max HP true to Bosses)
+  skillCap: 1x / encounter
+  synergyArtifactIds:
+  - ART-003
+  - ART-011
+  loreId: L-ARM-05
+  flavorText: Mahkota tipis ksatria yang menukar zirah dengan keberanian.
+  armorMaterial: {fileID: 0}
+  armorVisualId: Mahkota_Ksatria_Sasak
+  armorDescription: Mahkota tipis ksatria yang menukar zirah dengan keberanian.

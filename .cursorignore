@@ -1,0 +1,14 @@
+Library/
+Temp/
+Logs/
+Obj/
+Build/
+Builds/
+UserSettings/
+MemoryCaptures/
+*.meta
+*.csproj
+*.sln
+*.unity
+*.prefab
+*.asset

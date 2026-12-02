@@ -258,7 +258,7 @@ namespace TheLastSasak.Diagnostics
             foreach (string guid in prefabGuids)
             {
                 var go = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
-                if (go != null && (go.GetComponent<EnemyController>() != null || go.GetComponent<EnemyBrain>() != null || go.name.ToLower().Contains("enemy")))
+                if (go != null && (go.GetComponent<EnemyBrain>() != null || go.name.ToLower().Contains("enemy")))
                 {
                     if (!enemyPrefabs.Contains(go)) enemyPrefabs.Add(go);
                 }
@@ -1648,8 +1648,7 @@ namespace TheLastSasak.Diagnostics
 
             if (_includeNonEnemyHealth) return true;
 
-            return h.GetComponentInParent<EnemyController>() != null ||
-                   h.GetComponentInParent<EnemyBrain>() != null ||
+            return h.GetComponentInParent<EnemyBrain>() != null ||
                    h.CompareTag("Enemy");
         }
 

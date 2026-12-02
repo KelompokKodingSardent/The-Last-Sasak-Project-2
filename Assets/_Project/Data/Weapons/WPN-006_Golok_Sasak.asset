@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adf9bda4b0f24474cbaeed9953e84eaa, type: 3}
+  m_Name: WPN-006_Golok_Sasak
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.WeaponDefinitionSO
+  itemId: wpn-006
+  displayName: Golok Sasak
+  description: Successful Perfect Parry empowers next strike for +60% Stagger damage
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers: []
+  weaponType: 0
+  englishName: Sasak Machete
+  culturalOrigin: Lombok
+  rarity: 2
+  unlockLevel: 2
+  baseDamage: 19
+  attackSpeed: 1.15
+  range: 1.9
+  critChance: 0.15
+  critMultiplier: 1.8
+  parryType: 2
+  uniqueMechanic: Successful Perfect Parry empowers next strike for +60% Stagger
+    damage
+  activeSkillName: Sumpah Sasak
+  activeSkillDescription: Overhead cleave that shatters enemy guard
+  maxUpgradeLevel: 10
+  source: Level 2 boss / rare chest
+  loreId: LOR-W06
+  flavorText: Ditempa di kaki Rinjani untuk membelah kayu besi maupun zirah baja.
+  comboChain: []
+  animatorOverride: {fileID: 0}
+  weaponVisualId: Golok_Sasak
+  weaponDescription: Ditempa di kaki Rinjani untuk membelah kayu besi maupun zirah
+    baja.
+  baseModifiers:
+  - statType: 1
+    operation: 0
+    value: 19
+    sourceId: 
+  - statType: 2
+    operation: 1
+    value: 0.14999998
+    sourceId: 

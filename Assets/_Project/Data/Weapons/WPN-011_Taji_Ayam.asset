@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adf9bda4b0f24474cbaeed9953e84eaa, type: 3}
+  m_Name: WPN-011_Taji_Ayam
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.WeaponDefinitionSO
+  itemId: wpn-011
+  displayName: Taji Ayam
+  description: Each consecutive hit on the same target grants +5% Attack Speed (up
+    to +50%)
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers: []
+  weaponType: 1
+  englishName: Spur Blade
+  culturalOrigin: Bengkulu
+  rarity: 2
+  unlockLevel: 3
+  baseDamage: 14.5
+  attackSpeed: 2
+  range: 1.3
+  critChance: 0.3
+  critMultiplier: 2.2
+  parryType: 0
+  uniqueMechanic: Each consecutive hit on the same target grants +5% Attack Speed
+    (up to +50%)
+  activeSkillName: Sabung Maut
+  activeSkillDescription: Counter-stance that unleashes 6 rapid slashes when struck
+  maxUpgradeLevel: 10
+  source: Level 3 arena reward
+  loreId: LOR-W11
+  flavorText: "Kecil, tajam, dan haus darah\u2014semakin terdesak semakin buas."
+  comboChain: []
+  animatorOverride: {fileID: 0}
+  weaponVisualId: Taji_Ayam
+  weaponDescription: "Kecil, tajam, dan haus darah\u2014semakin terdesak semakin
+    buas."
+  baseModifiers:
+  - statType: 1
+    operation: 0
+    value: 14.5
+    sourceId: 
+  - statType: 2
+    operation: 1
+    value: 1
+    sourceId: 

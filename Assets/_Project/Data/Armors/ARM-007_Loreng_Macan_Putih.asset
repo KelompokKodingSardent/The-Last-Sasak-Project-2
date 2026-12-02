@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5dd5181ea344a76428bc87964722af6d, type: 3}
+  m_Name: ARM-007_Loreng_Macan_Putih
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.ArmorDefinitionSO
+  itemId: arm-007
+  displayName: Loreng Macan Putih
+  description: Loreng macan yang tak pernah diam di medan perang.
+  icon: {fileID: 0}
+  category: 1
+  maxStackSize: 1
+  statModifiers:
+  - statType: 1
+    operation: 1
+    value: 0.15
+    sourceId: 
+  - statType: 6
+    operation: 1
+    value: 0.4
+    sourceId: 
+  - statType: 2
+    operation: 1
+    value: 0.25
+    sourceId: 
+  englishName: White Tiger Siliwangi
+  culturalOrigin: Sunda
+  rarity: 2
+  source: Level 3 elite
+  unlockLevel: 3
+  modHP: 0
+  modSTR: 0.15
+  modDEF: 0
+  modSPD: 0.4
+  modRange: 0
+  modAttackSpeed: 0.25
+  bonusCDR: 0
+  drawback: Standing still > 3s drains HP
+  specialSkill: Every 5 consecutive hits on the same target triggers a 50% ATK True
+    Damage Bleed explosion
+  skillCap: 5-hit chain
+  synergyArtifactIds:
+  - ART-010
+  - ART-006
+  loreId: L-ARM-07
+  flavorText: Loreng macan yang tak pernah diam di medan perang.
+  armorMaterial: {fileID: 0}
+  armorVisualId: Loreng_Macan_Putih
+  armorDescription: Loreng macan yang tak pernah diam di medan perang.

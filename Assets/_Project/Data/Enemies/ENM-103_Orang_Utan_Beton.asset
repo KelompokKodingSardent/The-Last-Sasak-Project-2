@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb11c5288c282964d9073c2dfb0ef7ac, type: 3}
+  m_Name: ENM-103_Orang_Utan_Beton
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinitionSO
+  designId: ENM-103
+  englishName: Concrete Orangutan
+  levelIndex: 1
+  areaName: Hutan Kesultanan
+  tier: 2
+  role: 4
+  hpMultiplier: 0.8
+  damageMultiplier: 1.3
+  attackPattern: Elevated pillar debris thrower
+  telegraph: Circle impact markers
+  weakness: Close gap / pillars
+  resistance: High ground
+  immunities: 
+  dropTableId: DRP-103
+  loreId: L-ENM-103
+  designNote: Ranged miniboss controlling vertical LoS.
+  title: 
+  phaseCount: 0
+  phase1Desc: 
+  phase2Desc: 
+  phase3Desc: 
+  enrageTimer: 0
+  targetCombatSeconds: 0
+  mainReward: 
+  DisplayName: Orang Utan Beton
+  Archetype: 5
+  MaxHealth: 40
+  MoveSpeed: 2.5
+  DetectRange: 12
+  AttackRange: 11
+  AttackDamage: 10.4
+  AttackCooldown: 1.2
+  ExpReward: 80
+  SoulsReward: 30
+  Attack: {fileID: 0}
+  IdealCombatDistance: 8
+  SpacingTolerance: 0.45
+  StrafeSpeed: 2.2
+  RepositionSpeed: 3.6
+  RotationSpeed: 12
+  StaggerPunishDuration: 2
+  AttackDecisionDelay: {x: 0.25, y: 0.55}
+  PreferredZone: 0
+  FlankAngle: 95
+  AllowRearFlank: 0
+  PlayerFacingAvoidAngle: 45
+  FlankRepositionChance: 0.65
+  CanSideDash: 0
+  SideDashDistance: 2.2
+  SideDashDuration: 0.18
+  SideDashCooldown: 2.6
+  SeparationRadius: 1.35
+  SeparationStrength: 2.4
+  MinSafeDistance: 4.5
+  RequireLineOfSight: 0
+  ObstacleLayerMask:
+    serializedVersion: 2
+    m_Bits: 0
+  BaseStaggerResistance: 0
+  HasFrontalGuard: 0
+  FrontalGuardAngle: 110
+  IsEliteOrBoss: 0
+  StaggerGrowthPerBreak: 0.2
+  BossStages: []
+  AttackPatterns: []

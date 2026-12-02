@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using TheLastSasak.Combat;
+using TheLastSasak.Data;
 using UnityEngine;
 
 public enum EnemyArchetype
@@ -49,6 +51,69 @@ public class BossStageConfig
 [CreateAssetMenu(fileName = "NewEnemyDefinition", menuName = "TLS/Enemy/Enemy Definition")]
 public class EnemyDefinitionSO : ScriptableObject
 {
+    private const float DefaultTemplateMaxHealth = 40f;
+    private const float DefaultTemplateAttackDamage = 12f;
+    private const float DefaultTemplateMoveSpeed = 3.5f;
+
+    [Header("Design Data (balance sheet)")]
+    [SerializeField] private string designId;
+    [SerializeField] private string englishName;
+    [SerializeField] private int levelIndex = 1;
+    [SerializeField] private string areaName;
+    [SerializeField] private EnemyTier tier = EnemyTier.Normal;
+    [SerializeField] private EnemyRole role = EnemyRole.Melee;
+    [SerializeField] private float hpMultiplier = 1f;
+    [SerializeField] private float damageMultiplier = 1f;
+    [TextArea(2, 4)]
+    [SerializeField] private string attackPattern;
+    [TextArea(1, 3)]
+    [SerializeField] private string telegraph;
+    [SerializeField] private string weakness;
+    [SerializeField] private string resistance;
+    [SerializeField] private string immunities;
+    [SerializeField] private string dropTableId;
+    [SerializeField] private string loreId;
+    [TextArea(2, 4)]
+    [SerializeField] private string designNote;
+
+    [Header("Boss Design (optional)")]
+    [SerializeField] private string title;
+    [SerializeField] private int phaseCount;
+    [TextArea(2, 4)]
+    [SerializeField] private string phase1Desc;
+    [TextArea(2, 4)]
+    [SerializeField] private string phase2Desc;
+    [TextArea(2, 4)]
+    [SerializeField] private string phase3Desc;
+    [SerializeField] private float enrageTimer;
+    [SerializeField] private float targetCombatSeconds;
+    [SerializeField] private string mainReward;
+
+    public string DesignId => designId;
+    public string EnglishName => englishName;
+    public int LevelIndex => levelIndex;
+    public string AreaName => areaName;
+    public EnemyTier Tier => tier;
+    public EnemyRole Role => role;
+    public float HpMultiplier => hpMultiplier;
+    public float DamageMultiplier => damageMultiplier;
+    public string AttackPattern => attackPattern;
+    public string Telegraph => telegraph;
+    public string Weakness => weakness;
+    public string Resistance => resistance;
+    public string Immunities => immunities;
+    public string DropTableId => dropTableId;
+    public string LoreId => loreId;
+    public string DesignNote => designNote;
+    public string Title => title;
+    public int PhaseCount => phaseCount;
+    public string Phase1Desc => phase1Desc;
+    public string Phase2Desc => phase2Desc;
+    public string Phase3Desc => phase3Desc;
+    public float EnrageTimer => enrageTimer;
+    public float TargetCombatSeconds => targetCombatSeconds;
+    public string MainReward => mainReward;
+
     [Header("Identitas & Statistik Dasar (Legacy + Core)")]
     public string DisplayName = "Enemy";
     public EnemyArchetype Archetype = EnemyArchetype.Vanguard;
@@ -107,6 +172,91 @@ public class EnemyDefinitionSO : ScriptableObject
 
     [Header("Phase 1-4 — Attack Patterns")]
     public List<EnemyAttackPatternSO> AttackPatterns = new List<EnemyAttackPatternSO>();
+
+    public void ApplyDesignData(
+        string id,
+        string displayName,
+        string english,
+        int level,
+        string area,
+        EnemyTier enemyTier,
+        EnemyRole enemyRole,
+        float hpMult,
+        float dmgMult,
+        string pattern,
+        string telegraphText,
+        string weak,
+        string resist,
+        string immune,
+        string dropTable,
+        string lore,
+        string note,
+        string bossTitle,
+        int phases,
+        string phase1,
+        string phase2,
+        string phase3,
+        float enrage,
+        float targetSeconds,
+        string reward,
+        float designMoveSpeed = 0f,
+        int expReward = 0,
+        int currencyReward = 0,
+        float levelBaseEnemyHp = 0f,
+        float levelBaseEnemyDamage = 0f)
+    {
+        designId = id;
+        englishName = english;
+        levelIndex = level;
+        areaName = area;
+        tier = enemyTier;
+        role = enemyRole;
+        hpMultiplier = hpMult;
+        damageMultiplier = dmgMult;
+        attackPattern = pattern;
+        telegraph = telegraphText;
+        weakness = weak;
+        resistance = resist;
+        immunities = immune;
+        dropTableId = dropTable;
+        loreId = lore;
+        designNote = note;
+        title = bossTitle;
+        phaseCount = phases;
+        phase1Desc = phase1;
+        phase2Desc = phase2;
+        phase3Desc = phase3;
+        enrageTimer = enrage;
+        targetCombatSeconds = targetSeconds;
+        mainReward = reward;
+
+        if (!string.IsNullOrWhiteSpace(displayName))
+            DisplayName = displayName;
+
+        if (expReward > 0)
+            ExpReward = expReward;
+
+        if (currencyReward > 0)
+            SoulsReward = currencyReward;
+
+        if (designMoveSpeed > 0.01f && Mathf.Approximately(MoveSpeed, DefaultTemplateMoveSpeed))
+            MoveSpeed = designMoveSpeed;
+
+        float resolvedHpBase = levelBaseEnemyHp > 0f ? levelBaseEnemyHp : CombatCalculator.BaseHP;
+        float resolvedDmgBase = levelBaseEnemyDamage > 0f ? levelBaseEnemyDamage : CombatCalculator.BaseATK;
+
+        if (Mathf.Approximately(MaxHealth, DefaultTemplateMaxHealth))
+            MaxHealth = Mathf.Max(1f, resolvedHpBase * hpMult);
+
+        if (Mathf.Approximately(AttackDamage, DefaultTemplateAttackDamage))
+            AttackDamage = Mathf.Max(0.1f, resolvedDmgBase * dmgMult);
+    }
+
+    public float ResolveDesignHp(float levelBaseEnemyHp) =>
+        Mathf.Max(0f, levelBaseEnemyHp) * hpMultiplier;
+
+    public float ResolveDesignDamage(float levelBaseEnemyDamage) =>
+        Mathf.Max(0f, levelBaseEnemyDamage) * damageMultiplier;
 
     public static EnemyDefinitionSO CreateRuntime(string name, EnemyArchetype type)
     {

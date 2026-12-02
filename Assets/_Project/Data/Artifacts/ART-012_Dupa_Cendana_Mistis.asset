@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a707c3e773408f41926e2efd928b152, type: 3}
+  m_Name: ART-012_Dupa_Cendana_Mistis
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.ArtifactDefinitionSO
+  itemId: art-012
+  displayName: Dupa Cendana Mistis
+  description: Leaves incense trail slowing enemies by 50% (15% on Boss) for 5s
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers: []
+  culturalOrigin: Nusantara
+  rarity: 1
+  trigger: Move
+  effectDescription: Leaves incense trail slowing enemies by 50% (15% on Boss) for
+    5s
+  effectValue: 0.5
+  duration: 5
+  cooldown: 0
+  stackCap: 1
+  bossRule: Boss slow = 15%
+  synergyIds:
+  - ARM-009
+  antiSynergyIds: []
+  source: Temple vendor
+  visualDesign: Incense smoke trail
+  loreId: L-ART-12
+  flavorText: Asap cendana yang menahan kaki yang terburu.
+  passiveDescription: Leaves incense trail slowing enemies by 50% (15% on Boss) for
+    5s
+  artifactVisual: {fileID: 0}

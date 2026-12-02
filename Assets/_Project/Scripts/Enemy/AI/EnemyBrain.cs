@@ -166,6 +166,29 @@ public class EnemyBrain : MonoBehaviour
         ApplyDefinitionStats();
         InitializePatterns();
         ResetBrain();
+
+        var bossPhase = GetComponent<BossPhaseController>();
+        bossPhase?.Bind(definition);
+
+        var archetype = GetComponent<EnemyArchetypeBehaviour>();
+        // Archetype reads Definition from brain; no bind API required.
+    }
+
+    /// <summary>External stun used by charger wall collision and hazard scripts.</summary>
+    public void ApplyExternalStun(float duration)
+    {
+        if (currentState == EnemyBrainState.Dead)
+            return;
+
+        if (_stagger != null && duration > 0.01f)
+            _stagger.Add(MaxStaggerSafe(), true);
+
+        ChangeState(EnemyBrainState.Staggered);
+    }
+
+    private float MaxStaggerSafe()
+    {
+        return _stagger != null ? Mathf.Max(1f, _stagger.MaxStagger) : 100f;
     }
 
     // Overload kompatibilitas untuk RoomEncounterController.cs (3 argumen)
@@ -276,9 +299,9 @@ public class EnemyBrain : MonoBehaviour
         if (currentState == EnemyBrainState.Staggered)
             return;
 
-        _attackController.AbortAttack();
-        _movement.CancelLunge();
-        _movement.Stop();
+        _attackController?.AbortAttack();
+        _movement?.CancelLunge();
+        _movement?.Stop();
         ReleaseDirectorSlot();
 
         _selectedPattern = null;

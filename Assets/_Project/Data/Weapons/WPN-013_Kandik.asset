@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adf9bda4b0f24474cbaeed9953e84eaa, type: 3}
+  m_Name: WPN-013_Kandik
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.WeaponDefinitionSO
+  itemId: wpn-013
+  displayName: Kandik
+  description: Uninterruptible heavy swings; shatters frontal armor/shields by 50%
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers: []
+  weaponType: 3
+  englishName: Kandik War Axe
+  culturalOrigin: Bali
+  rarity: 3
+  unlockLevel: 4
+  baseDamage: 42
+  attackSpeed: 0.9
+  range: 2.1
+  critChance: 0.15
+  critMultiplier: 2.1
+  parryType: 2
+  uniqueMechanic: Uninterruptible heavy swings; shatters frontal armor/shields by
+    50%
+  activeSkillName: Hantaman Agung
+  activeSkillDescription: Ground slam creating a 4m volcanic shockwave
+  maxUpgradeLevel: 10
+  source: Level 4 crater forge
+  loreId: LOR-W13
+  flavorText: Kapak perang berukir emas yang meremukkan baja sekeras karang.
+  comboChain: []
+  animatorOverride: {fileID: 0}
+  weaponVisualId: Kandik
+  weaponDescription: Kapak perang berukir emas yang meremukkan baja sekeras karang.
+  baseModifiers:
+  - statType: 1
+    operation: 0
+    value: 42
+    sourceId: 
+  - statType: 2
+    operation: 1
+    value: -0.100000024
+    sourceId: 

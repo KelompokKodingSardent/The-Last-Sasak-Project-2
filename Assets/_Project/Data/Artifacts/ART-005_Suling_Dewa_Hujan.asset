@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a707c3e773408f41926e2efd928b152, type: 3}
+  m_Name: ART-005_Suling_Dewa_Hujan
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.ArtifactDefinitionSO
+  itemId: art-005
+  displayName: Suling Dewa Hujan
+  description: Converts damage to Lightning; chains 200% Base ATK lightning to 3
+    targets
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers: []
+  culturalOrigin: Bali
+  rarity: 1
+  trigger: Ranged Attack
+  effectDescription: Converts damage to Lightning; chains 200% Base ATK lightning
+    to 3 targets
+  effectValue: 2
+  duration: 0
+  cooldown: 5
+  stackCap: 1
+  bossRule: Chain count reduced to 1 on Boss adds
+  synergyIds:
+  - ARM-004
+  antiSynergyIds: []
+  source: Hill rain altar
+  visualDesign: Bamboo flute trail
+  loreId: L-ART-05
+  flavorText: Suling yang memanggil kilat dari awan hitam.
+  passiveDescription: Converts damage to Lightning; chains 200% Base ATK lightning
+    to 3 targets
+  artifactVisual: {fileID: 0}

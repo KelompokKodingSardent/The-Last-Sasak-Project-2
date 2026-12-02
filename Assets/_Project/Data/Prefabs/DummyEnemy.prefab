@@ -45,7 +45,10 @@ GameObject:
   - component: {fileID: 6218870666159843580}
   - component: {fileID: 8817322293808569315}
   - component: {fileID: 4651545102431834437}
-  - component: {fileID: 4520344519357997524}
+  - component: {fileID: 1802755026618385432}
+  - component: {fileID: 4481297072608579303}
+  - component: {fileID: 7893954163072118673}
+  - component: {fileID: 8914404111234746600}
   m_Layer: 3
   m_Name: DummyEnemy
   m_TagString: Enemy
@@ -197,7 +200,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 4
   m_CollisionDetection: 0
---- !u!114 &4520344519357997524
+--- !u!114 &1802755026618385432
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -206,38 +209,62 @@ MonoBehaviour:
   m_GameObject: {fileID: 6047427404560953367}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a454afc216b59e94bab75d2883e5be61, type: 3}
+  m_Script: {fileID: 11500000, guid: cdb1a890fdf9d7148bfa44bff10386ee, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyController
-  player: {fileID: 0}
-  combatDirector: {fileID: 0}
-  detectionRange: 18
-  disengageRange: 26
-  predictionTime: 0.45
-  maxPredictionDistance: 2.5
-  velocitySmoothing: 8
-  maxTrackedPlayerSpeed: 12
-  attackRange: 2
-  approachRefreshInterval: 0.3
-  telegraphDuration: 0.7
-  telegraphCancelDistance: 0.8
-  recoveryDuration: 0.9
-  postAttackRest: 1.4
-  flankRadiusMin: 3.5
-  flankRadiusMax: 5
-  orbitDegreesPerSecond: 35
-  flankRefreshInterval: 0.5
-  flankStoppingDistance: 0.25
-  turnSpeed: 8
-  onTelegraphStarted:
-    m_PersistentCalls:
-      m_Calls: []
-  onAttack:
-    m_PersistentCalls:
-      m_Calls: []
-  onRecoveryFinished:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
+--- !u!114 &4481297072608579303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6047427404560953367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc761bfa47fab844d86c511aa32e21a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackController
+  telegraphView: {fileID: 0}
+  attackOrigin: {fileID: 0}
+  playerLayerMask:
+    serializedVersion: 2
+    m_Bits: 0
+--- !u!114 &7893954163072118673
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6047427404560953367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4febbf72c084ea4c9e0c89a33324cab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Health
+  maxHealth: 100
+  currentHealth: 0
+--- !u!114 &8914404111234746600
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6047427404560953367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2f259280d50e5443ad9667167840f11, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyBrain
+  definition: {fileID: 0}
+  initialModifiers: []
+  currentState: 0
+  currentStage: 1
+  staggerBreakCount: 0
+  currentRoleDebug: 2
+  currentSectorDebug: 0
+  currentPatternDebug: 
+  isEmpoweredDebug: 0
+  isGuardActiveDebug: 0
 --- !u!1 &6254221948101112924
 GameObject:
   m_ObjectHideFlags: 0
@@ -249,7 +276,6 @@ GameObject:
   - component: {fileID: 6787371291856811305}
   - component: {fileID: 1451563244578409880}
   - component: {fileID: 6399292532278745834}
-  - component: {fileID: 844227749822197897}
   m_Layer: 0
   m_Name: EnemyController
   m_TagString: Untagged
@@ -321,44 +347,3 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &844227749822197897
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6254221948101112924}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a454afc216b59e94bab75d2883e5be61, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyController
-  player: {fileID: 0}
-  combatDirector: {fileID: 0}
-  detectionRange: 18
-  disengageRange: 26
-  predictionTime: 0.45
-  maxPredictionDistance: 2.5
-  velocitySmoothing: 8
-  maxTrackedPlayerSpeed: 12
-  attackRange: 1.8
-  approachRefreshInterval: 0.3
-  telegraphDuration: 0.8
-  telegraphCancelDistance: 0.8
-  recoveryDuration: 0.8
-  postAttackRest: 1.4
-  flankRadiusMin: 3.5
-  flankRadiusMax: 5
-  orbitDegreesPerSecond: 35
-  flankRefreshInterval: 0.5
-  flankStoppingDistance: 0.25
-  turnSpeed: 8
-  onTelegraphStarted:
-    m_PersistentCalls:
-      m_Calls: []
-  onAttack:
-    m_PersistentCalls:
-      m_Calls: []
-  onRecoveryFinished:
-    m_PersistentCalls:
-      m_Calls: []

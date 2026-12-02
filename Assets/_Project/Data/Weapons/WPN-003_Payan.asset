@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adf9bda4b0f24474cbaeed9953e84eaa, type: 3}
+  m_Name: WPN-003_Payan
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.WeaponDefinitionSO
+  itemId: wpn-003
+  displayName: Payan
+  description: Tip-range hits (2.0m-2.8m) deal +25% damage and minor knockback
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers: []
+  weaponType: 2
+  englishName: Payan Spear
+  culturalOrigin: Lampung
+  rarity: 0
+  unlockLevel: 1
+  baseDamage: 12
+  attackSpeed: 1.15
+  range: 2.8
+  critChance: 0.1
+  critMultiplier: 1.6
+  parryType: 3
+  uniqueMechanic: Tip-range hits (2.0m-2.8m) deal +25% damage and minor knockback
+  activeSkillName: Tusukan Gajah
+  activeSkillDescription: Long-range piercing lunge
+  maxUpgradeLevel: 10
+  source: Starter forge / Level 1 drops
+  loreId: LOR-W03
+  flavorText: Tombak pemburu rimba yang menjaga jarak antara hidup dan maut.
+  comboChain: []
+  animatorOverride: {fileID: 0}
+  weaponVisualId: Payan
+  weaponDescription: Tombak pemburu rimba yang menjaga jarak antara hidup dan maut.
+  baseModifiers:
+  - statType: 1
+    operation: 0
+    value: 12
+    sourceId: 
+  - statType: 2
+    operation: 1
+    value: 0.14999998
+    sourceId: 

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a707c3e773408f41926e2efd928b152, type: 3}
+  m_Name: ART-014_Getah_Akar_Tuba
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.ArtifactDefinitionSO
+  itemId: art-014
+  displayName: Getah Akar Tuba
+  description: Leaves toxic puddle at dodge origin that Blinds enemies for 3s
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers: []
+  culturalOrigin: Kalimantan
+  rarity: 0
+  trigger: Dodge-Roll
+  effectDescription: Leaves toxic puddle at dodge origin that Blinds enemies for
+    3s
+  effectValue: 1
+  duration: 3
+  cooldown: 1.5
+  stackCap: 1
+  bossRule: Blind duration 1s on Boss
+  synergyIds:
+  - ARM-008
+  antiSynergyIds: []
+  source: Swamp gatherable
+  visualDesign: Green toxin puddle
+  loreId: L-ART-14
+  flavorText: Getah tuba yang membutakan mata di jejak undur.
+  passiveDescription: Leaves toxic puddle at dodge origin that Blinds enemies for
+    3s
+  artifactVisual: {fileID: 0}

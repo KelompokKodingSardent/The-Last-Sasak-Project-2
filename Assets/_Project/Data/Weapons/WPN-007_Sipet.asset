@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adf9bda4b0f24474cbaeed9953e84eaa, type: 3}
+  m_Name: WPN-007_Sipet
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.WeaponDefinitionSO
+  itemId: wpn-007
+  displayName: Sipet
+  description: Headshot/Crit darts Blind enemies for 2s and pierce 1 target
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers: []
+  weaponType: 5
+  englishName: Dayak Blowgun
+  culturalOrigin: Kalimantan
+  rarity: 2
+  unlockLevel: 3
+  baseDamage: 14
+  attackSpeed: 1.8
+  range: 9
+  critChance: 0.2
+  critMultiplier: 1.9
+  parryType: 4
+  uniqueMechanic: Headshot/Crit darts Blind enemies for 2s and pierce 1 target
+  activeSkillName: Sumpit Beracun Ipu
+  activeSkillDescription: High-velocity toxic dart with heavy DoT
+  maxUpgradeLevel: 10
+  source: Level 3 rare chest
+  loreId: LOR-W07
+  flavorText: Senjata pusaka rimba Borneo; satu goresan getah ipu berarti akhir perjalanan.
+  comboChain: []
+  animatorOverride: {fileID: 0}
+  weaponVisualId: Sipet
+  weaponDescription: Senjata pusaka rimba Borneo; satu goresan getah ipu berarti
+    akhir perjalanan.
+  baseModifiers:
+  - statType: 1
+    operation: 0
+    value: 14
+    sourceId: 
+  - statType: 2
+    operation: 1
+    value: 0.79999995
+    sourceId: 

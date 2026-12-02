@@ -31,13 +31,7 @@ public class PlayerInteract : MonoBehaviour
         closest?.Interact();
     }
 
-    void OnTriggerEnter(Collider other)
-    {
-        if (other == null || !other.CompareTag("Collectible"))
-            return;
-
-        CurrencyWallet.Instance?.Add(2);
-        ExperienceSystem.Instance?.Add(10);
-        other.gameObject.SetActive(false);
-    }
+    // Legacy Collectible auto-grant (+2 souls / +10 exp) removed.
+    // Collectibles with LootPickup are handled by LootCollector via OnTriggerEnter
+    // and/or ILootInteractable when using Interact input.
 }

@@ -23,7 +23,9 @@ public static class CombatFeedbackRouter
         }
 
         CameraEventManager.TriggerCameraShake(shake);
-        TimeEffectController.PlayRequest(new HitstopRequest(hitstop, 0.03f, priority: 2));
+        TimeEffectController.PlayParryHit();
+        Vector3 sparkPoint = defender != null ? defender.transform.position + Vector3.up * 1.1f : Vector3.up;
+        CombatImpactVfx.PlayAt(sparkPoint);
     }
 
     public static void EmitHitFeedback(DamageInfo info, DamageResult result, GameObject targetObject)

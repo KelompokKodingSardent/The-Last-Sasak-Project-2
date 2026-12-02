@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96243e6ea5ec2c549b11d94e7acebc31, type: 3}
+  m_Name: DRP-B02_Raja_Purba_Sumba_Rewards
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Data.DropTableSO
+  id: DRP-B02
+  displayName: Raja Purba Sumba Rewards
+  entries:
+  - sourceType: 1
+    sourceId: BOS-200
+    itemId: CUR-001
+    weight: 100
+    minQty: 120
+    maxQty: 180
+    pityRule: 
+  - sourceType: 1
+    sourceId: BOS-200
+    itemId: WPN-006
+    weight: 35
+    minQty: 1
+    maxQty: 1
+    pityRule: 
+  - sourceType: 1
+    sourceId: BOS-200
+    itemId: ART-009
+    weight: 40
+    minQty: 1
+    maxQty: 1
+    pityRule: 
+  - sourceType: 1
+    sourceId: BOS-200
+    itemId: ARM-002
+    weight: 25
+    minQty: 1
+    maxQty: 1
+    pityRule: 

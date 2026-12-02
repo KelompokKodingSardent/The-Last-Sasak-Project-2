@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adf9bda4b0f24474cbaeed9953e84eaa, type: 3}
+  m_Name: WPN-010_Kalawai
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.WeaponDefinitionSO
+  itemId: wpn-010
+  displayName: Kalawai
+  description: 'Anti-Air specialist: deals +50% damage and grounds airborne enemies'
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers: []
+  weaponType: 2
+  englishName: Kalawai Harpoon
+  culturalOrigin: Maluku
+  rarity: 3
+  unlockLevel: 4
+  baseDamage: 30
+  attackSpeed: 1.25
+  range: 3.5
+  critChance: 0.18
+  critMultiplier: 1.85
+  parryType: 3
+  uniqueMechanic: 'Anti-Air specialist: deals +50% damage and grounds airborne enemies'
+  activeSkillName: Tombak Petir Maluku
+  activeSkillDescription: Launches tethered harpoon that grounds flying foes
+  maxUpgradeLevel: 10
+  source: Level 4 elite / boss
+  loreId: LOR-W10
+  flavorText: Serampang pemburu laut dalam yang mampu menjatuhkan penjaga langit.
+  comboChain: []
+  animatorOverride: {fileID: 0}
+  weaponVisualId: Kalawai
+  weaponDescription: Serampang pemburu laut dalam yang mampu menjatuhkan penjaga
+    langit.
+  baseModifiers:
+  - statType: 1
+    operation: 0
+    value: 30
+    sourceId: 
+  - statType: 2
+    operation: 1
+    value: 0.25
+    sourceId: 

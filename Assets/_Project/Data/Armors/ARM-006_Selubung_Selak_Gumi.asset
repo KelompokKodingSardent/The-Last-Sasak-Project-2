@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5dd5181ea344a76428bc87964722af6d, type: 3}
+  m_Name: ARM-006_Selubung_Selak_Gumi
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.ArmorDefinitionSO
+  itemId: arm-006
+  displayName: Selubung Selak Gumi
+  description: Selubung aspal yang memakan nyawa demi amarah mutlak.
+  icon: {fileID: 0}
+  category: 1
+  maxStackSize: 1
+  statModifiers:
+  - statType: 0
+    operation: 1
+    value: -0.5
+    sourceId: 
+  - statType: 1
+    operation: 1
+    value: 0.4
+    sourceId: 
+  - statType: 3
+    operation: 1
+    value: 0.4
+    sourceId: 
+  - statType: 6
+    operation: 1
+    value: 0.3
+    sourceId: 
+  - statType: 2
+    operation: 1
+    value: 0.3
+    sourceId: 
+  englishName: Gumi Corrupted Armor
+  culturalOrigin: Selak Gumi
+  rarity: 4
+  source: Level 5 destined forge
+  unlockLevel: 5
+  modHP: -0.5
+  modSTR: 0.4
+  modDEF: 0.4
+  modSPD: 0.3
+  modRange: 0.2
+  modAttackSpeed: 0.3
+  bonusCDR: 0.25
+  drawback: Max HP permanently halved
+  specialSkill: Taking damage grants 2.0x STR Multiplier for 5s
+  skillCap: 5s buff
+  synergyArtifactIds:
+  - ART-001
+  - ART-007
+  loreId: L-ARM-06
+  flavorText: Selubung aspal yang memakan nyawa demi amarah mutlak.
+  armorMaterial: {fileID: 0}
+  armorVisualId: Selubung_Selak_Gumi
+  armorDescription: Selubung aspal yang memakan nyawa demi amarah mutlak.

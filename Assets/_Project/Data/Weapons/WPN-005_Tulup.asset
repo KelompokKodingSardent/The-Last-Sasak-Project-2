@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adf9bda4b0f24474cbaeed9953e84eaa, type: 3}
+  m_Name: WPN-005_Tulup
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.WeaponDefinitionSO
+  itemId: wpn-005
+  displayName: Tulup
+  description: Fires silent darts that apply 1 stack of Sap Poison (3% Max HP DoT
+    for 4s)
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers: []
+  weaponType: 5
+  englishName: Sasak Blowgun
+  culturalOrigin: Lombok
+  rarity: 1
+  unlockLevel: 1
+  baseDamage: 8.5
+  attackSpeed: 1.5
+  range: 7.5
+  critChance: 0.15
+  critMultiplier: 1.65
+  parryType: 4
+  uniqueMechanic: Fires silent darts that apply 1 stack of Sap Poison (3% Max HP
+    DoT for 4s)
+  activeSkillName: Hujan Jarum Sasak
+  activeSkillDescription: Fires 5 spread darts
+  maxUpgradeLevel: 10
+  source: Sasak village merchant
+  loreId: LOR-W05
+  flavorText: Hembusan napas sunyi dari hutan Lombok yang melumpuhkan raksasa.
+  comboChain: []
+  animatorOverride: {fileID: 0}
+  weaponVisualId: Tulup
+  weaponDescription: Hembusan napas sunyi dari hutan Lombok yang melumpuhkan raksasa.
+  baseModifiers:
+  - statType: 1
+    operation: 0
+    value: 8.5
+    sourceId: 
+  - statType: 2
+    operation: 1
+    value: 0.5
+    sourceId: 

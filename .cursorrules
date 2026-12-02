@@ -1,0 +1,19 @@
+# UNITY ARCHITECTURE & GREYBOXING RULES — THE LAST SASAK: UNKNOWN LAND
+1. STRICT LOGIC & VISUAL SEPARATION:
+   - Every Prefab (Player, Enemy, Boss, Weapon, ItemPickup, InteractableChest) MUST have an empty parent GameObject (`Root`) holding all gameplay scripts, `Collider`, `Rigidbody`/`CharacterController`, `NavMeshAgent`, and serialized references.
+   - All meshes, `MeshRenderer`, `SkinnedMeshRenderer`, `Animator`, `TrailRenderer`, and `ParticleSystem` MUST reside inside a child object named `Visual`. Never attach gameplay logic scripts to `Visual`.
+2. ISOMETRIC VIEW & SCALE:
+   - Genre: Isometric Action-RPG / Dungeon Crawler (Top-Down 3/4 View, camera pitch ~45-55 deg, yaw 45 deg).
+   - Scale: 1 Unity Unit = 1 Meter.
+   - Visual Clarity: Enemy telegraph indicators MUST use high-contrast bright Red/Orange (`M_Red_Hazard` / emissive indicator) against dark grey/charcoal environments.
+3. COLOR-CODED GREYBOX MATERIALS:
+   - `M_Grey_Structure`: Floors, walls, pillars, bridges, platforms.
+   - `M_Red_Hazard`: Enemies, bosses, traps, AoE telegraphs, toxic/lava/obsidian hazards.
+   - `M_Yellow_Item`: Collectibles, item pickups, drop spawns, Souls Coin.
+   - `M_Green_Player`: Player placeholder, player spawn points, safe zones.
+   - `M_Blue_Interactable`: Chests, doors, shrine/lore triggers, zone transitions.
+4. PROCEDURAL MOTION & BUILT-IN VFX:
+   - Implement weapon swings, projectile recoil, and chest opening via C# procedural math (`Quaternion.Slerp`, `Mathf.Sin`, coroutines) without external tweening dependencies.
+   - Use built-in `TrailRenderer` for weapon slashes, `ParticleSystem` with emissive HDR materials for hit sparks/auras, `HitstopController` (0.04s `Time.timeScale` freeze), and `IsometricCameraShake` (Cinemachine).
+5. BATCH DATA GENERATION VIA EDITOR SCRIPTS:
+   - Never create ScriptableObjects manually one-by-one via MCP. Always generate all `.asset` databases programmatically via idempotent `[MenuItem]` scripts in `Assets/Editor/`.
