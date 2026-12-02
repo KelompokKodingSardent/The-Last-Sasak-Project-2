@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d02cb1c81072ab047a62ef052e61578b, type: 3}
+  m_Name: CHK-VS_Pillar_Forest
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.World.ChunkMetadataSO
+  chunkID: chk.vs.pillar.forest
+  displayName: Pillar Forest
+  biomeID: biome.vs.level1
+  chunkCategory: 4
+  encounterTag: 0
+  allowedZones: 010000000200000003000000
+  isVerticalSliceLibraryStub: 1
+  entrySocketType: 1
+  exitSocketType: 1
+  compatibleConnectionTags:
+  - socket.standard
+  requiresCompatibleFloorGeometry: 1
+  disallowArbitraryNavMeshLinkSubstitute: 1
+  groundHeight: 0
+  cameraClearance: 8
+  obstacleBounds: []
+  spawnExclusionZones: []
+  hazardZones: []
+  maxEncounterPopulation: 8
+  enemySpawnPoints:
+  - pointId: chk.vs.pillar.forest.enemy.0
+    localPosition: {x: 0, y: 0, z: 4}
+    spawnTag: Default
+  - pointId: chk.vs.pillar.forest.enemy.1
+    localPosition: {x: 3, y: 0, z: 2}
+    spawnTag: Flank
+  lootSpawnPoints: []
+  navMeshData: {fileID: 0}
+  antiRepetitionKey: chk.vs.pillar.forest
+  isForkBranchNode: 0
+  chunkPrefab: {fileID: 0}

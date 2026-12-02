@@ -17,7 +17,7 @@ MonoBehaviour:
   description: Converts damage to Lightning; chains 200% Base ATK lightning to 3
     targets
   icon: {fileID: 0}
-  category: 0
+  category: 2
   maxStackSize: 1
   statModifiers: []
   culturalOrigin: Bali
@@ -40,3 +40,13 @@ MonoBehaviour:
   passiveDescription: Converts damage to Lightning; chains 200% Base ATK lightning
     to 3 targets
   artifactVisual: {fileID: 0}
+  activeKind: 0
+  aoeRadiusMeters: 0
+  aoeHpDamage: 0
+  ordinaryEnemyStopSeconds: 0
+  eliteBossPoiseDamage: 0
+  grantsFreeBossStun: 0
+  shieldHp: 0
+  isVerticalSliceBaseline: 0
+  deferredBeyondVerticalSlice: 1
+  usesExplicitActivationState: 1

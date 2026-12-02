@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f788a55c572c744aacfd0ba09142d3d, type: 3}
+  m_Name: ANM-VS_Petir
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Combat.AnomalyDefinitionSO
+  anomalyId: anm.vs.petir
+  displayName: Petir
+  element: 2
+  description: "Chain lightning: max 4 targets, 4.5m search, 20% damage reduction
+    per bounce. Requires AnomalyTickScheduler (\xA716.2)."
+  markDurationSeconds: 5
+  isVerticalSliceBaseline: 1
+  baraDamagePerSecond: 0
+  baraDurationSeconds: 0
+  baraDoesNotStack: 1
+  petirMaxTargets: 4
+  petirSearchRadiusMeters: 4.5
+  petirDamageReductionPerBounce: 0.2
+  petirRequiresAnomalyTickScheduler: 1
+  belerangPoiseDamageBonus: 0
+  belerangCreatesSeparateArmorBreak: 0
+  tirtaSuciHpDamageBonusVsWishaKarat: 0
+  tirtaSuciDisorderHealAmount: 0
+  tirtaSuciDisorderHealCooldownSeconds: 0

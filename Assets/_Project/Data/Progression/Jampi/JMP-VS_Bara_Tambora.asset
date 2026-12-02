@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3886fb5c59325be408da3dd8e28ae835, type: 3}
+  m_Name: JMP-VS_Bara_Tambora
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Progression.JampiDefinitionSO
+  jampiId: jmp.vs.bara.tambora
+  displayName: Bara Tambora
+  rarity: 2
+  designCategory: 6
+  description: "Jampi bara gunung Tambora \u2014 leave heat in every cut. Evolution
+    component for Kujang (\xA726.2)."
+  maximumLevel: 5
+  levelEffects:
+  - Level: 1
+    EffectDescription: "Volcanic fire affinity Lv.1: +4% Attack Damage. Required
+      for Kujang Kawah Merah (\xA726.2)."
+    PrimaryValue: 0.04
+    SecondaryValue: 3.75
+    StatModifiers:
+    - statType: 1
+      operation: 1
+      value: 0.04
+      sourceId: 
+  - Level: 2
+    EffectDescription: "Volcanic fire affinity Lv.2: +6% Attack Damage. Required
+      for Kujang Kawah Merah (\xA726.2)."
+    PrimaryValue: 0.06
+    SecondaryValue: 4.5
+    StatModifiers:
+    - statType: 1
+      operation: 1
+      value: 0.06
+      sourceId: 
+  - Level: 3
+    EffectDescription: "Volcanic fire affinity Lv.3: +8% Attack Damage. Required
+      for Kujang Kawah Merah (\xA726.2)."
+    PrimaryValue: 0.08
+    SecondaryValue: 5.25
+    StatModifiers:
+    - statType: 1
+      operation: 1
+      value: 0.08
+      sourceId: 
+  - Level: 4
+    EffectDescription: "Volcanic fire affinity Lv.4: +10% Attack Damage. Required
+      for Kujang Kawah Merah (\xA726.2)."
+    PrimaryValue: 0.099999994
+    SecondaryValue: 6
+    StatModifiers:
+    - statType: 1
+      operation: 1
+      value: 0.099999994
+      sourceId: 
+  - Level: 5
+    EffectDescription: "Volcanic fire affinity Lv.5: +12% Attack Damage. Required
+      for Kujang Kawah Merah (\xA726.2)."
+    PrimaryValue: 0.12
+    SecondaryValue: 6.75
+    StatModifiers:
+    - statType: 1
+      operation: 1
+      value: 0.12
+      sourceId: 
+  compatibleWeaponIds:
+  - wpn-015
+  compatibleWeaponTypes: 07000000
+  evolutionId: evo.vs.kujang.kawah.merah
+  isEvolutionRequiredJampi: 1
+  draftAppearanceWeight: 1.25
+  elementalAffinity: 1
+  isVerticalSliceBaseline: 1

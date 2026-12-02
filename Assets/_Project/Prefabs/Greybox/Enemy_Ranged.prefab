@@ -10,14 +10,21 @@ GameObject:
   m_Component:
   - component: {fileID: 3553165061860144180}
   - component: {fileID: 8455914524315757235}
-  - component: {fileID: 5584281849764732015}
-  - component: {fileID: 2090443110566883830}
   - component: {fileID: 9149358535319466283}
+  - component: {fileID: 9220198348291759412}
   - component: {fileID: 5979880574348147637}
   - component: {fileID: 3413944487267784258}
+  - component: {fileID: 1242047312069769604}
+  - component: {fileID: 9027531636759758371}
+  - component: {fileID: 4956030062276527556}
+  - component: {fileID: 3095470790648215307}
+  - component: {fileID: 7480136792623720848}
   - component: {fileID: 7699494461610696086}
   - component: {fileID: 7462028704707994855}
-  - component: {fileID: 9027531636759758371}
+  - component: {fileID: 850579721006228642}
+  - component: {fileID: 5584281849764732015}
+  - component: {fileID: 2090443110566883830}
+  - component: {fileID: 2166919113808044787}
   m_Layer: 0
   m_Name: Enemy_Ranged
   m_TagString: Untagged
@@ -40,6 +47,7 @@ Transform:
   m_Children:
   - {fileID: 4401570792872955077}
   - {fileID: 4300830425730346566}
+  - {fileID: 1762924677562126440}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!195 &8455914524315757235
@@ -52,7 +60,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.35999998
-  m_Speed: 3.5
+  m_Speed: 3.2
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
@@ -64,6 +72,253 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &9149358535319466283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3982244679682621708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdb1a890fdf9d7148bfa44bff10386ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
+--- !u!114 &9220198348291759412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3982244679682621708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9dcc3f57fcec9d4187beb6f28665ff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Enemy.AI.CrowdSeparationSteering
+  neighborRadius: 1.45
+  neighborStrength: 3.2
+  neighborMaxPushMetersPerSecond: 2.4
+  enemyMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  playerRadius: 1.1
+  playerStrength: 2.8
+  separateFromPlayer: 1
+  enabledForOrdinaryOnly: 1
+  usePhysicsNeighborQuery: 1
+  physicsQueryStride: 2
+--- !u!114 &5979880574348147637
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3982244679682621708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc761bfa47fab844d86c511aa32e21a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackController
+  telegraphView: {fileID: 0}
+  telegraphIndicator: {fileID: 0}
+  hitboxController: {fileID: 0}
+  attackOrigin: {fileID: 0}
+  playerLayerMask:
+    serializedVersion: 2
+    m_Bits: 0
+--- !u!114 &3413944487267784258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3982244679682621708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4febbf72c084ea4c9e0c89a33324cab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Health
+  maxHealth: 60
+  currentHealth: 60
+--- !u!114 &1242047312069769604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3982244679682621708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c91c3fc3cd3bb5747bc895f5e61b8433, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Enemy.Combat.EnemyHealthPoise
+  presentation: 0
+  showPoiseBar: 0
+  resistsOrdinaryHitstunWhilePoiseAboveZero: 0
+  maxHealth: 60
+  currentHealth: 60
+  legacyHealthAdapter: {fileID: 0}
+  maxPoise: 0
+  currentPoise: 0
+  stunDuration: 3
+  partialRecoveryDelay: 4
+  poiseRecoveryPerSecond: 15
+  hitReactionRecoveryDuration: 0.45
+  staggerAdapter: {fileID: 0}
+--- !u!114 &9027531636759758371
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3982244679682621708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37a0b838734527742a8b91143db19277, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StaggerComponent
+  MaxStagger: 100
+  Current: 0
+  StaggerResistance: 0
+  GuardStaggerMultiplier: 0.25
+--- !u!114 &4956030062276527556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3982244679682621708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b16d987a1ce6734469ebf2a0d8fe5887, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitboxController
+--- !u!114 &3095470790648215307
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3982244679682621708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6efc9029c48b93749ae9a24f6496f2c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GroundTelegraphView
+  visualRoot: {fileID: 0}
+  outerBoundTransform: {fileID: 0}
+  fillProgressTransform: {fileID: 0}
+  classificationOverlayTransform: {fileID: 0}
+  fillRenderer: {fileID: 0}
+  overlayRenderer: {fileID: 0}
+  parryableMaterial: {fileID: 0}
+  cinematicMaterial: {fileID: 0}
+  unparryableMaterial: {fileID: 0}
+  unparryableHazardFallback: {fileID: 0}
+  styleConfig: {fileID: 0}
+  parryableColor: {r: 1, g: 0.6, b: 0, a: 1}
+  cinematicColor: {r: 1, g: 0.8431373, b: 0, a: 1}
+  unparryableColor: {r: 1, g: 0.1333333, b: 0.1333333, a: 1}
+  supportColor: {r: 0.25, g: 0.85, b: 1, a: 0.35}
+  flashReadyColor: {r: 1, g: 1, b: 1, a: 0.75}
+  audioSource: {fileID: 0}
+  parryableCue: {fileID: 0}
+  cinematicCue: {fileID: 0}
+  unparryableCue: {fileID: 0}
+  activeClassDebug: 0
+--- !u!114 &7480136792623720848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3982244679682621708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd862c4d4e6981942be50b99375bc9ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Combat.AnomalyMarkController
+  activeElement: 0
+  activeDefinition: {fileID: 0}
+  markExpiresAt: -1
+  disorderLockoutEndsAt: -1
+--- !u!114 &7699494461610696086
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3982244679682621708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2f259280d50e5443ad9667167840f11, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyBrain
+  definition: {fileID: 11400000, guid: 0fe77d90bd66c0143bf284d8866ea9c0, type: 2}
+  initialModifiers: []
+  currentState: 10
+  currentStage: 1
+  staggerBreakCount: 0
+  currentRoleDebug: 2
+  currentSectorDebug: 0
+  currentPatternDebug: 
+  isEmpoweredDebug: 0
+  isGuardActiveDebug: 0
+  isOuterRingDebug: 0
+  remakeStateDebug: 0
+--- !u!114 &7462028704707994855
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3982244679682621708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcf1250d63d25a743b13e38f160bf7fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyArchetypeBehaviour
+  brain: {fileID: 0}
+  definitionOverride: {fileID: 0}
+  telegraph: {fileID: 0}
+  health: {fileID: 0}
+  healthPoise: {fileID: 0}
+  attackController: {fileID: 0}
+  forceRosterOverride: 0
+  rosterOverride: 0
+  chargeSpeed: 11
+  chargeCooldown: 2.4
+  fallbackPillarStunDuration: 2
+  chargeActiveDuration: 1.1
+  pillarMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  pillarTag: Pillar
+  chaserPressureSpeedBonus: 0.35
+  defaultBiteKnockback: 1.2
+  rangedHoldBand: 1.5
+  deathPoolRadius: 3
+  deathPoolDuration: 4
+  deathPoolDps: 8
+  frontalGuardDegrees: 110
+  backstabMultiplier: 2
+  eliteHoldBand: 0.55
+  eliteFaceTurnDegreesPerSecond: 420
+  ensureElitePoiseBar: 1
+--- !u!114 &850579721006228642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3982244679682621708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 103d35be64114384ca35480ca7fbfc79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyBodyContactGuard
+  logForbiddenContactAttempts: 0
 --- !u!136 &5584281849764732015
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -100,11 +355,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Combat.TelegraphIndicator
   visualRoot: {fileID: 4401570792872955077}
+  classificationOverlay: {fileID: 0}
   fillRenderer: {fileID: 2059158857757255201}
-  dangerColor: {r: 1, g: 0.2, b: 0.05, a: 0.55}
-  warningColor: {r: 1, g: 0.55, b: 0.08, a: 0.45}
+  overlayRenderer: {fileID: 0}
   yOffset: 0.05
---- !u!114 &9149358535319466283
+  parryableMaterial: {fileID: 0}
+  cinematicMaterial: {fileID: 0}
+  unparryableMaterial: {fileID: 0}
+  unparryableHazardFallback: {fileID: 0}
+  styleConfig: {fileID: 0}
+  parryableColor: {r: 1, g: 0.6, b: 0, a: 1}
+  cinematicColor: {r: 1, g: 0.8431373, b: 0, a: 1}
+  unparryableColor: {r: 1, g: 0.1333333, b: 0.1333333, a: 1}
+  warningColor: {r: 1, g: 0.55, b: 0.08, a: 0.45}
+  dangerColor: {r: 1, g: 0.2, b: 0.05, a: 0.55}
+  audioSource: {fileID: 0}
+  parryableCue: {fileID: 0}
+  cinematicCue: {fileID: 0}
+  unparryableCue: {fileID: 0}
+--- !u!114 &2166919113808044787
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -113,102 +382,123 @@ MonoBehaviour:
   m_GameObject: {fileID: 3982244679682621708}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cdb1a890fdf9d7148bfa44bff10386ee, type: 3}
+  m_Script: {fileID: 0}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
---- !u!114 &5979880574348147637
-MonoBehaviour:
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.World.Spawning.EnemySpawnLifecycle
+--- !u!1 &4746504157009759180
+GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3982244679682621708}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc761bfa47fab844d86c511aa32e21a1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackController
-  telegraphView: {fileID: 0}
-  attackOrigin: {fileID: 0}
-  playerLayerMask:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1762924677562126440}
+  - component: {fileID: 6194614986337400283}
+  - component: {fileID: 6156574554944626214}
+  - component: {fileID: 4340641628928158113}
+  m_Layer: 0
+  m_Name: SpawnFairnessIndicator
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1762924677562126440
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4746504157009759180}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.9, z: 0}
+  m_LocalScale: {x: 0.6048531, y: 0.9, z: 0.6048531}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3553165061860144180}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &6194614986337400283
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4746504157009759180}
+  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!136 &6156574554944626214
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4746504157009759180}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
---- !u!114 &3413944487267784258
-MonoBehaviour:
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &4340641628928158113
+MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3982244679682621708}
+  m_GameObject: {fileID: 4746504157009759180}
   m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c4febbf72c084ea4c9e0c89a33324cab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 100
-  currentHealth: 0
---- !u!114 &7699494461610696086
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3982244679682621708}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a2f259280d50e5443ad9667167840f11, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyBrain
-  definition: {fileID: 0}
-  initialModifiers: []
-  currentState: 0
-  currentStage: 1
-  staggerBreakCount: 0
-  currentRoleDebug: 2
-  currentSectorDebug: 0
-  currentPatternDebug: 
-  isEmpoweredDebug: 0
-  isGuardActiveDebug: 0
---- !u!114 &7462028704707994855
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3982244679682621708}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fcf1250d63d25a743b13e38f160bf7fd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyArchetypeBehaviour
-  brain: {fileID: 0}
-  definitionOverride: {fileID: 0}
-  telegraph: {fileID: 0}
-  health: {fileID: 0}
-  chargeSpeed: 10
-  chargeCooldown: 4
-  wallStunDuration: 1.2
-  deathPoolRadius: 3
-  deathPoolDuration: 4
-  deathPoolDps: 8
-  frontalGuardDegrees: 110
-  backstabMultiplier: 2
---- !u!114 &9027531636759758371
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3982244679682621708}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 37a0b838734527742a8b91143db19277, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StaggerComponent
-  MaxStagger: 100
-  Current: 0
-  StaggerResistance: 0
-  GuardStaggerMultiplier: 0.25
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &4872495627753797837
 GameObject:
   m_ObjectHideFlags: 0

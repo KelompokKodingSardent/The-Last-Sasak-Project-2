@@ -159,6 +159,17 @@ public class RoomController : MonoBehaviour
                         fallbackEncounter.Player = playerTransform;
                     fallbackEncounter.StartEncounter(this);
                 }
+                else
+                {
+                    TheLastSasak.World.Spawning.EncounterDirector director =
+                        FindFirstObjectByType<TheLastSasak.World.Spawning.EncounterDirector>();
+                    if (director != null)
+                    {
+                        if (director.Player == null)
+                            director.Player = playerTransform;
+                        director.StartEncounter(this);
+                    }
+                }
             }
             return;
         }
@@ -173,7 +184,7 @@ public class RoomController : MonoBehaviour
     }
 
     /// <summary>
-    /// Dipanggil oleh RoomEncounterController saat gelombang musuh dimulai.
+    /// Dipanggil oleh EncounterDirector / RoomEncounterController saat gelombang musuh dimulai.
     /// </summary>
     public void BeginRoomEncounter(Transform player, int runDepth)
     {

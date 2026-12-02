@@ -1,6 +1,11 @@
-using System.Collections.Generic;
+using TheLastSasak.Core;
 using UnityEngine;
 
+/// <summary>
+/// Legacy AdapterWrap (T-30/T-31). Pause ownership forwards to <see cref="TimeScaleCoordinator"/>.
+/// Global hitstop via Time.timeScale is stripped — Play* forwards through
+/// <see cref="HitstopBridge"/> to per-actor <c>TheLastSasak.Combat.HitstopScheduler</c>.
+/// </summary>
 public struct HitstopRequest
 {
     public float Duration;
@@ -19,16 +24,22 @@ public class TimeEffectController : MonoBehaviour
 {
     public static TimeEffectController Instance { get; private set; }
 
-    [Header("Hitstop Limits")]
+    [Header("Hitstop Limits (legacy API surface; global scale unused)")]
     [SerializeField] private float minHitstopDuration = 0.01f;
     [SerializeField] private float maxHitstopDuration = 0.25f;
     [SerializeField] private float defaultHitstopScale = 0.04f;
 
-    private readonly List<HitstopRequest> _activeRequests = new List<HitstopRequest>(8);
-    private float _baselineTimeScale = 1f;
     private bool _isHitstopActive;
+    private HitstopRequest _lastRequest;
 
     public bool IsHitstopActive => _isHitstopActive;
+    public float DefaultHitstopScale => defaultHitstopScale;
+    public HitstopRequest LastRequest => _lastRequest;
+
+    /// <summary>
+    /// Optional bridge set by HitstopScheduler (T-31). When null, Play* records the request only.
+    /// </summary>
+    public static System.Action<HitstopRequest> HitstopBridge { get; set; }
 
     private void Awake()
     {
@@ -49,7 +60,7 @@ public class TimeEffectController : MonoBehaviour
     private void OnDisable()
     {
         GameEvents.OnGameStateChanged -= HandleGameStateChanged;
-        CancelAllHitstops(restoreScale: true);
+        CancelAllHitstops(restoreScale: false);
     }
 
     public static void Play(float duration)
@@ -89,118 +100,58 @@ public class TimeEffectController : MonoBehaviour
 
         float clampedDuration = Mathf.Clamp(request.Duration, minHitstopDuration, maxHitstopDuration);
         request.Duration = clampedDuration;
+        _lastRequest = request;
 
-        if (!_isHitstopActive)
+        // Global Time.timeScale hitstop removed (sole owner = TimeScaleCoordinator).
+        // Per-actor HitstopScheduler registers HitstopBridge on enable.
+        if (HitstopBridge != null)
         {
-            if (Time.timeScale <= 0.01f)
-                return;
-
-            _baselineTimeScale = Time.timeScale;
             _isHitstopActive = true;
+            HitstopBridge.Invoke(request);
+            _isHitstopActive = false;
+            return;
         }
 
-        _activeRequests.Add(request);
-        ApplyStrongestActiveRequest();
+        _isHitstopActive = false;
+    }
+
+    /// <summary>Explicit cancel path used when HitstopScheduler clears all actors.</summary>
+    public void NotifyHitstopEnded()
+    {
+        _isHitstopActive = false;
     }
 
     public void CancelAllHitstops(bool restoreScale = true)
     {
-        _activeRequests.Clear();
-        if (_isHitstopActive)
-        {
-            _isHitstopActive = false;
-            if (restoreScale && !IsGamePaused())
-            {
-                Time.timeScale = _baselineTimeScale <= 0.01f ? 1f : _baselineTimeScale;
-            }
-        }
-    }
-
-    private void Update()
-    {
-        if (!_isHitstopActive)
-            return;
-
-        if (IsGamePaused())
-        {
-            // Jangan pernah menimpa Time.timeScale saat game di-pause
-            _activeRequests.Clear();
-            _isHitstopActive = false;
-            return;
-        }
-
-        float dt = Time.unscaledDeltaTime;
-        for (int i = _activeRequests.Count - 1; i >= 0; i--)
-        {
-            HitstopRequest req = _activeRequests[i];
-            req.Duration -= dt;
-            if (req.Duration <= 0f)
-                _activeRequests.RemoveAt(i);
-            else
-                _activeRequests[i] = req;
-        }
-
-        if (_activeRequests.Count == 0)
-        {
-            _isHitstopActive = false;
-            Time.timeScale = _baselineTimeScale <= 0.01f ? 1f : _baselineTimeScale;
-        }
-        else
-        {
-            ApplyStrongestActiveRequest();
-        }
-    }
-
-    private void ApplyStrongestActiveRequest()
-    {
-        if (_activeRequests.Count == 0)
-            return;
-
-        int bestPriority = int.MinValue;
-        float lowestScale = 1f;
-
-        for (int i = 0; i < _activeRequests.Count; i++)
-        {
-            HitstopRequest req = _activeRequests[i];
-            if (req.Priority > bestPriority)
-            {
-                bestPriority = req.Priority;
-                lowestScale = req.TimeScale;
-            }
-            else if (req.Priority == bestPriority && req.TimeScale < lowestScale)
-            {
-                lowestScale = req.TimeScale;
-            }
-        }
-
-        Time.timeScale = lowestScale;
+        _isHitstopActive = false;
+        // restoreScale ignored: this adapter never owns Time.timeScale.
+        _ = restoreScale;
     }
 
     private void HandleGameStateChanged(GameState newState)
     {
         if (newState == GameState.Paused)
         {
-            _activeRequests.Clear();
-            _isHitstopActive = false;
-            Time.timeScale = 0f;
+            CancelAllHitstops(restoreScale: false);
+            TimeScaleCoordinator.TryRequestPause(TimeScalePauseSource.PauseMenu);
         }
-        else if (newState == GameState.InRun && Time.timeScale <= 0.01f && !_isHitstopActive)
+        else
         {
-            Time.timeScale = 1f;
+            TimeScaleCoordinator.TryReleasePause(TimeScalePauseSource.PauseMenu);
         }
     }
 
     private static bool IsGamePaused()
     {
-        return GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.Paused;
+        if (TimeScaleCoordinator.Instance != null)
+            return TimeScaleCoordinator.Instance.IsGloballyPaused;
+
+        return GameStateController.Instance != null && GameStateController.Instance.CurrentState == GameState.Paused;
     }
 
     private void OnDestroy()
     {
         if (Instance == this)
             Instance = null;
-
-        if (!IsGamePaused() && Time.timeScale < 0.2f)
-            Time.timeScale = 1f;
     }
 }

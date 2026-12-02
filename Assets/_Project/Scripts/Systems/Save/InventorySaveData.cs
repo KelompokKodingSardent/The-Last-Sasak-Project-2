@@ -28,6 +28,19 @@ namespace TheLastSasak.Systems.Save
         {
             if (Capacity <= 0) Capacity = 20;
             Items ??= new List<InventorySlotSaveEntry>();
+
+            for (int i = Items.Count - 1; i >= 0; i--)
+            {
+                InventorySlotSaveEntry entry = Items[i];
+                if (entry.Quantity < 0)
+                {
+                    entry.Quantity = 0;
+                    Items[i] = entry;
+                }
+
+                if (string.IsNullOrWhiteSpace(entry.ItemId) && entry.Quantity <= 0)
+                    Items.RemoveAt(i);
+            }
         }
     }
 }

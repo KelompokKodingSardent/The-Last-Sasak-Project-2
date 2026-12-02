@@ -39,6 +39,16 @@ MonoBehaviour:
   flavorText: Serampang pemburu laut dalam yang mampu menjatuhkan penjaga langit.
   comboChain: []
   animatorOverride: {fileID: 0}
+  basePoiseDamage: 0
+  attackAngleDegrees: 90
+  comboHitCount: 0
+  totalComboDuration: 0
+  remakeComboChain: []
+  finisherKind: 0
+  finisherProjectileRange: 0
+  finisherAoERadius: 0
+  isVerticalSliceWeapon: 0
+  deferredBeyondVerticalSlice: 1
   weaponVisualId: Kalawai
   weaponDescription: Serampang pemburu laut dalam yang mampu menjatuhkan penjaga
     langit.

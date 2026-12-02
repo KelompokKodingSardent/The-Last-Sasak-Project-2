@@ -39,6 +39,16 @@ MonoBehaviour:
   flavorText: Belati tulang kasuari yang ringan namun mematikan secepat kilat.
   comboChain: []
   animatorOverride: {fileID: 0}
+  basePoiseDamage: 0
+  attackAngleDegrees: 90
+  comboHitCount: 0
+  totalComboDuration: 0
+  remakeComboChain: []
+  finisherKind: 0
+  finisherProjectileRange: 0
+  finisherAoERadius: 0
+  isVerticalSliceWeapon: 0
+  deferredBeyondVerticalSlice: 1
   weaponVisualId: Pisuwe
   weaponDescription: Belati tulang kasuari yang ringan namun mematikan secepat kilat.
   baseModifiers:

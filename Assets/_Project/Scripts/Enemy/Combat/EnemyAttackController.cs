@@ -1,11 +1,22 @@
 using System;
 using System.Collections.Generic;
+using TheLastSasak.Combat;
+using TheLastSasak.Data;
 using UnityEngine;
 
+/// <summary>
+/// Enemy attack pipeline executor for Remake §19.0:
+/// Telegraph → Windup → ActiveHitbox → Recovery. Decision ownership stays on <see cref="EnemyBrain"/>.
+/// Damage writes go through <see cref="DamageResolver"/> only; Attack Tokens via <see cref="TheLastSasak.Enemy.AttackTokenDirector"/>.
+/// §19.1 interrupt cleanup disables hitbox, clears pending state, and prevents duplicate damage.
+/// Released projectiles remain independent and keep their trajectory.
+/// </summary>
 public class EnemyAttackController : MonoBehaviour, IParryable
 {
     [Header("Referensi Komponen (Assign di Inspector)")]
     [SerializeField] private GroundTelegraphView telegraphView;
+    [SerializeField] private TheLastSasak.Combat.TelegraphIndicator telegraphIndicator;
+    [SerializeField] private HitboxController hitboxController;
     [SerializeField] private Transform attackOrigin;
     [SerializeField] private LayerMask playerLayerMask;
 
@@ -18,10 +29,21 @@ public class EnemyAttackController : MonoBehaviour, IParryable
     private Transform _currentTarget;
     private Vector3 _lockedZonePosition;
     private bool _isExecutingHitbox;
+    private bool _hasPendingAttack;
     private bool _parriedThisSwing;
+    private bool _projectilesReleasedThisSwing;
+    private AttackInstanceId _currentAttackInstanceId;
     private int _currentAttackId;
 
-    public bool IsHitboxActive => _isExecutingHitbox;
+    public bool IsHitboxActive => _isExecutingHitbox || _bossPatternHitboxActive;
+    public bool HasPendingAttack => _hasPendingAttack || _bossPatternHitboxActive;
+    public bool IsTelegraphActive => _hasPendingAttack && !_isExecutingHitbox && _activeStep != null;
+    public bool ProjectilesAlreadyReleased => _projectilesReleasedThisSwing;
+    public int CurrentAttackId => _currentAttackId;
+    public AttackInstanceId CurrentAttackInstanceId => _currentAttackInstanceId;
+    public bool IsBossPatternWindowActive => _bossPatternHitboxActive;
+
+    bool _bossPatternHitboxActive;
 
     public event Action<float> OnAttackParried;
 
@@ -29,6 +51,10 @@ public class EnemyAttackController : MonoBehaviour, IParryable
     {
         if (attackOrigin == null)
             attackOrigin = transform;
+        if (hitboxController == null)
+            hitboxController = GetComponent<HitboxController>() ?? GetComponentInChildren<HitboxController>(true);
+        if (telegraphIndicator == null)
+            telegraphIndicator = GetComponentInChildren<TheLastSasak.Combat.TelegraphIndicator>(true);
     }
 
     public void SetProjectilePool(ProjectilePool pool)
@@ -47,7 +73,15 @@ public class EnemyAttackController : MonoBehaviour, IParryable
         _activeStep = step;
         _currentTarget = target;
         _isExecutingHitbox = false;
+        _hasPendingAttack = pattern != null && step != null;
         _parriedThisSwing = false;
+        _projectilesReleasedThisSwing = false;
+        _currentAttackInstanceId = default;
+        _currentAttackId = 0;
+        _hitThisSwing.Clear();
+
+        if (step == null)
+            return;
 
         if (step.telegraphShape == TelegraphShape.TargetedZone)
         {
@@ -57,12 +91,12 @@ public class EnemyAttackController : MonoBehaviour, IParryable
                 _lockedZonePosition = target != null ? target.position : transform.position + transform.forward * 4f;
 
             if (telegraphView != null)
-                telegraphView.Show(step, pattern.canBeParried, _lockedZonePosition);
+                telegraphView.Show(step, pattern, _lockedZonePosition);
         }
         else
         {
             if (telegraphView != null)
-                telegraphView.Show(step, pattern.canBeParried);
+                telegraphView.Show(step, pattern);
         }
     }
 
@@ -73,7 +107,7 @@ public class EnemyAttackController : MonoBehaviour, IParryable
             _activeStep.deliveryType != AttackDeliveryType.SupportEmpower &&
             _activeStep.trackPlayerDuringTelegraph &&
             _currentTarget != null &&
-            normalizedProgress < 0.8f) // Kunci posisi di 20% akhir agar player punya jendela dodge yang adil
+            normalizedProgress < 0.8f)
         {
             _lockedZonePosition = _currentTarget.position;
             if (telegraphView != null)
@@ -84,22 +118,37 @@ public class EnemyAttackController : MonoBehaviour, IParryable
             telegraphView.SetProgress(normalizedProgress);
     }
 
+    /// <summary>§19.0 Windup — preferred Remake name.</summary>
+    public void BeginWindup() => BeginStartup();
+
     public void BeginStartup()
     {
         if (telegraphView != null)
             telegraphView.TriggerStartupFlash();
     }
 
+    /// <summary>§19.0 ActiveHitbox — preferred Remake name.</summary>
+    public void BeginActiveHitbox() => BeginExecution();
+
     public void BeginExecution()
     {
         _hitThisSwing.Clear();
         _parriedThisSwing = false;
-        _currentAttackId = CombatSystem.Instance != null ? CombatSystem.Instance.NextAttackId() : 0;
+        _projectilesReleasedThisSwing = false;
+        _currentAttackInstanceId = AttackInstanceId.Next();
+        _currentAttackId = _currentAttackInstanceId.IsValid
+            ? unchecked((int)_currentAttackInstanceId.Value)
+            : (CombatSystem.Instance != null ? CombatSystem.Instance.NextAttackId() : 0);
 
         if (telegraphView != null)
             telegraphView.Hide();
+        if (telegraphIndicator != null)
+            telegraphIndicator.CancelImmediate();
 
         if (_activePattern == null || _activeStep == null) return;
+
+        if (_currentAttackInstanceId.IsValid)
+            hitboxController?.BeginAttack(_currentAttackInstanceId);
 
         switch (_activeStep.deliveryType)
         {
@@ -124,25 +173,165 @@ public class EnemyAttackController : MonoBehaviour, IParryable
         }
     }
 
+    /// <summary>§19.0 end ActiveHitbox → Recovery.</summary>
+    public void EndActiveHitbox() => EndExecution();
+
     public void EndExecution()
     {
         _isExecutingHitbox = false;
         _hitThisSwing.Clear();
+        // Keep AttackInstanceId until swing fully completes / interrupt so late FixedUpdate cannot re-arm.
+        if (_currentAttackInstanceId.IsValid)
+            hitboxController?.EndAttack();
+        _currentAttackInstanceId = default;
+        _currentAttackId = 0;
+        _hasPendingAttack = false;
     }
 
+    /// <summary>
+    /// §19.1 interrupt / death cleanup — disable hitbox, clear pending attack, hide telegraph.
+    /// Attack Token release remains EnemyBrain → AttackTokenDirector responsibility.
+    /// Projectiles already released are intentionally left alone (§19.1).
+    /// </summary>
     public void AbortAttack()
     {
+        ExecuteInterruptCleanup();
+    }
+
+    /// <summary>T-77 — open a boss-pattern damage window (Ground Slam / Claw / Pillar Sweep).</summary>
+    public void BeginBossPatternWindow(AttackInstanceId attackInstanceId)
+    {
+        _bossPatternHitboxActive = true;
+        _hasPendingAttack = true;
+        _parriedThisSwing = false;
+        _hitThisSwing.Clear();
+        _currentAttackInstanceId = attackInstanceId;
+        _currentAttackId = attackInstanceId.IsValid
+            ? unchecked((int)attackInstanceId.Value)
+            : (CombatSystem.Instance != null ? CombatSystem.Instance.NextAttackId() : 0);
+
+        if (_currentAttackInstanceId.IsValid)
+            hitboxController?.BeginAttack(_currentAttackInstanceId);
+    }
+
+    /// <summary>T-77 — close the boss-pattern damage window without releasing projectiles.</summary>
+    public void EndBossPatternWindow()
+    {
+        _bossPatternHitboxActive = false;
+        if (_currentAttackInstanceId.IsValid)
+            hitboxController?.EndAttack();
+        _currentAttackInstanceId = default;
+        _currentAttackId = 0;
+        _hasPendingAttack = _isExecutingHitbox;
+        _hitThisSwing.Clear();
+    }
+
+    /// <summary>
+    /// T-77 boss pattern damage delivery. Always routes through <see cref="DamageResolver"/>.
+    /// Claw 3 sets <see cref="DamageInfo.IsCinematicBossAttack"/> for cinematic Parry / Counter wiring.
+    /// </summary>
+    public void DeliverBossPatternDamage(
+        GameObject target,
+        float damage,
+        bool canBeParried,
+        AttackThreatClass threatClass,
+        bool isCinematicBossAttack,
+        AttackInstanceId attackInstanceId)
+    {
+        if (target == null || damage <= 0f)
+            return;
+
+        if (TheLastSasak.World.Spawning.SpawnFairnessValidator.IsEnemyInSpawnGrace(this))
+            return;
+
+        if (_hitThisSwing.Contains(target))
+            return;
+        _hitThisSwing.Add(target);
+
+        DamageInfo info = new DamageInfo
+        {
+            Amount = damage,
+            Instigator = gameObject,
+            HitPoint = attackOrigin != null ? attackOrigin : transform,
+            CanBeParried = canBeParried || isCinematicBossAttack,
+            AttackId = attackInstanceId.IsValid
+                ? unchecked((int)attackInstanceId.Value)
+                : _currentAttackId,
+            IsBodyContactDamage = false,
+            HasThreatClass = true,
+            ThreatClass = isCinematicBossAttack
+                ? AttackThreatClass.CinematicBossAttack
+                : threatClass,
+            IsCinematicBossAttack = isCinematicBossAttack,
+            AttackMultiplier = 1f,
+            CriticalMultiplier = 1f,
+            PoiseAttackMultiplier = 1f,
+            WeaponPoiseModifier = 1f,
+            MarkPoiseModifier = 1f,
+            BossPhaseModifier = 1f
+        };
+
+        DamageResult result;
+        if (DamageResolver.Instance != null)
+            result = DamageResolver.Instance.Resolve(target, info);
+        else if (CombatSystem.Instance != null)
+            result = CombatSystem.Instance.ApplyDamage(target, info);
+        else
+            result = DamageResult.Ignored;
+
+        if (result.Outcome == DamageOutcome.Parried)
+            NotifyParried();
+    }
+
+    /// <summary>§19.1 canonical cleanup entry used by EnemyBrain interrupt contract.</summary>
+    public void ExecuteInterruptCleanup()
+    {
+        _bossPatternHitboxActive = false;
+        // 1. Disable Active Hitbox
         _isExecutingHitbox = false;
+
+        // 4. Prevent duplicate damage — wipe swing set + AttackHitRegistry + HitboxController
+        if (_currentAttackInstanceId.IsValid)
+        {
+            AttackHitRegistry.Shared.ClearAttack(_currentAttackInstanceId);
+            hitboxController?.ForceInterruptCleanup();
+        }
+        else
+        {
+            hitboxController?.ForceInterruptCleanup();
+        }
+
+        _hitThisSwing.Clear();
+
+        // 3. Clear pending attack state (+ telegraph)
+        ClearPendingAttackState();
+    }
+
+    public void ClearPendingAttackState()
+    {
+        _isExecutingHitbox = false;
+        _hasPendingAttack = false;
         _hitThisSwing.Clear();
         _activePattern = null;
         _activeStep = null;
+        _currentTarget = null;
+        _parriedThisSwing = false;
+        // Do not rewind _projectilesReleasedThisSwing — documents that in-flight projectiles continue.
+        _currentAttackInstanceId = default;
+        _currentAttackId = 0;
 
         if (telegraphView != null)
             telegraphView.Hide();
+        if (telegraphIndicator != null)
+            telegraphIndicator.CancelImmediate();
     }
 
-    public void OnParried(Transform parrier)
+    public void OnParried(Transform parrier, ParryInteractionKind kind)
     {
+        // Normal Guard reduces damage only — does not interrupt the attacker (§8.3).
+        if (kind != ParryInteractionKind.PerfectParry)
+            return;
+
         NotifyParried();
     }
 
@@ -152,7 +341,7 @@ public class EnemyAttackController : MonoBehaviour, IParryable
         _parriedThisSwing = true;
 
         float staggerBonus = _activePattern != null ? _activePattern.parryStaggerBonus : 35f;
-        AbortAttack();
+        ExecuteInterruptCleanup();
         OnAttackParried?.Invoke(staggerBonus);
     }
 
@@ -165,8 +354,18 @@ public class EnemyAttackController : MonoBehaviour, IParryable
             EvaluateMeleeHitbox();
     }
 
+    private void OnDisable()
+    {
+        // §45.7 pool / despawn safety — never leave active hitbox or telegraph alive.
+        ExecuteInterruptCleanup();
+    }
+
     private void FireProjectiles()
     {
+        // §24.2 / §24.3 — Spawn Grace + ranged acquisition must finish before projectiles.
+        if (TheLastSasak.World.Spawning.SpawnFairnessValidator.IsEnemyInSpawnGrace(this))
+            return;
+
         if (_projectilePool == null)
             _projectilePool = FindFirstObjectByType<ProjectilePool>();
 
@@ -185,6 +384,7 @@ public class EnemyAttackController : MonoBehaviour, IParryable
 
         int count = Mathf.Max(1, _activeStep.projectileCount);
         float finalDamage = GetScaledDamage();
+        _projectilesReleasedThisSwing = true;
 
         if (count == 1)
         {
@@ -210,7 +410,6 @@ public class EnemyAttackController : MonoBehaviour, IParryable
 
         if (_activeStep.zonePersistDuration > 0.05f)
         {
-            // Controller — Summon Hazard (area berbahaya bertahan beberapa detik)
             ArenaHazardZone.Create(
                 _lockedZonePosition,
                 _activeStep.zoneRadius,
@@ -224,7 +423,6 @@ public class EnemyAttackController : MonoBehaviour, IParryable
             return;
         }
 
-        // Ranger Ground Mark / Controller Projectile Rain (ledakan area instan)
         int count = Physics.OverlapSphereNonAlloc(_lockedZonePosition, _activeStep.zoneRadius, _hitBuffer, playerLayerMask);
         for (int i = 0; i < count; i++)
         {
@@ -232,9 +430,9 @@ public class EnemyAttackController : MonoBehaviour, IParryable
             if (col == null) continue;
 
             GameObject targetObj = col.attachedRigidbody != null ? col.attachedRigidbody.gameObject : col.gameObject;
-            if (_hitThisSwing.Contains(targetObj)) continue;
+            if (!TryClaimSwingHit(col, targetObj))
+                continue;
 
-            _hitThisSwing.Add(targetObj);
             DeliverDamage(col, finalDamage, false);
         }
     }
@@ -288,23 +486,81 @@ public class EnemyAttackController : MonoBehaviour, IParryable
             Collider col = _hitBuffer[i];
             if (col == null) continue;
             GameObject targetObj = col.attachedRigidbody != null ? col.attachedRigidbody.gameObject : col.gameObject;
-            if (_hitThisSwing.Contains(targetObj)) continue;
 
             if (!IsInsideShape(origin, forward, targetObj.transform.position, _activeStep))
                 continue;
 
-            _hitThisSwing.Add(targetObj);
+            if (!TryClaimSwingHit(col, targetObj))
+                continue;
+
             DeliverDamage(col, GetScaledDamage(), _activePattern.canBeParried);
         }
     }
 
+    /// <summary>
+    /// §19.1 / §45.7 — one damage event per AttackInstanceId per target (token registry preferred).
+    /// </summary>
+    private bool TryClaimSwingHit(Collider col, GameObject targetObj)
+    {
+        if (!_currentAttackInstanceId.IsValid)
+            return _hitThisSwing.Add(targetObj);
+
+        if (hitboxController != null)
+            return hitboxController.TryHit(col, _currentAttackInstanceId);
+
+        EntityRuntimeToken token = AttackHitRegistry.ResolveTargetToken(col);
+        if (token.IsValid)
+            return AttackHitRegistry.Shared.TryRegisterHit(_currentAttackInstanceId, token);
+
+        // Non-pooled fallback when no runtime token is present.
+        return _hitThisSwing.Add(targetObj);
+    }
+
+    /// <summary>
+    /// Perfect Dodge geometry test (§5.3): would the active melee hitbox intersect a hurtbox capsule.
+    /// </summary>
+    public bool WouldIntersectHurtbox(Vector3 hurtboxCenter, float hurtboxRadius)
+    {
+        if (!_isExecutingHitbox || _activeStep == null)
+            return false;
+
+        Vector3 origin = attackOrigin != null ? attackOrigin.position : transform.position;
+        Vector3 forward = transform.forward;
+        forward.y = 0f;
+        if (forward.sqrMagnitude < 0.001f)
+            forward = Vector3.forward;
+        forward.Normalize();
+
+        float paddedRange = _activeStep.range + Mathf.Max(0f, hurtboxRadius);
+        Vector3 sample = hurtboxCenter;
+        sample.y = origin.y;
+
+        Vector3 toTarget = sample - origin;
+        toTarget.y = 0f;
+        float dist = toTarget.magnitude;
+        if (dist > paddedRange)
+            return false;
+
+        return IsInsideShape(origin, forward, sample, _activeStep, hurtboxRadius);
+    }
+
     private bool IsInsideShape(Vector3 origin, Vector3 forward, Vector3 targetPos, AttackSwingStep step)
+    {
+        return IsInsideShape(origin, forward, targetPos, step, hurtboxRadiusPad: 0f);
+    }
+
+    private bool IsInsideShape(
+        Vector3 origin,
+        Vector3 forward,
+        Vector3 targetPos,
+        AttackSwingStep step,
+        float hurtboxRadiusPad)
     {
         Vector3 toTarget = targetPos - origin;
         toTarget.y = 0f;
         float dist = toTarget.magnitude;
 
-        if (dist > step.range) return false;
+        if (dist > step.range + hurtboxRadiusPad) return false;
 
         switch (step.telegraphShape)
         {
@@ -315,14 +571,17 @@ public class EnemyAttackController : MonoBehaviour, IParryable
             case TelegraphShape.Cone:
                 if (dist < 0.01f) return true;
                 float angle = Vector3.Angle(forward, toTarget.normalized);
-                return angle <= step.angle * 0.5f;
+                float anglePad = dist > 0.01f
+                    ? Mathf.Asin(Mathf.Clamp01(hurtboxRadiusPad / dist)) * Mathf.Rad2Deg
+                    : 0f;
+                return angle <= step.angle * 0.5f + anglePad;
 
             case TelegraphShape.Line:
                 float forwardDot = Vector3.Dot(forward, toTarget);
-                if (forwardDot < 0f || forwardDot > step.range) return false;
+                if (forwardDot < -hurtboxRadiusPad || forwardDot > step.range + hurtboxRadiusPad) return false;
                 Vector3 right = Vector3.Cross(Vector3.up, forward);
                 float lateralOffset = Mathf.Abs(Vector3.Dot(right, toTarget));
-                return lateralOffset <= step.width * 0.5f;
+                return lateralOffset <= step.width * 0.5f + hurtboxRadiusPad;
 
             default:
                 return true;
@@ -331,30 +590,55 @@ public class EnemyAttackController : MonoBehaviour, IParryable
 
     private void DeliverDamage(Collider targetCol, float finalDamage, bool canBeParried)
     {
+        // §24.2 Spawn Grace — cannot deal damage. §2.3 / T-63 — never body-contact damage.
+        if (TheLastSasak.World.Spawning.SpawnFairnessValidator.IsEnemyInSpawnGrace(this))
+            return;
+
+        TheLastSasak.Data.AttackThreatClass threat = TheLastSasak.Data.AttackThreatClass.StandardParryableMelee;
+        bool hasThreat = false;
+        if (_activePattern != null)
+        {
+            threat = _activePattern.RemakeThreatClass;
+            hasThreat = true;
+            if (_activePattern.ProjectileReflectableByParry)
+            {
+                threat = TheLastSasak.Data.AttackThreatClass.ReflectableProjectile;
+                hasThreat = true;
+            }
+        }
+
         DamageInfo info = new DamageInfo
         {
             Amount = finalDamage,
             Instigator = gameObject,
             HitPoint = attackOrigin,
             CanBeParried = canBeParried,
-            Stagger = _activeStep.staggerDamage,
-            AttackId = _currentAttackId
+            Stagger = _activeStep != null ? _activeStep.staggerDamage : 0f,
+            AttackId = _currentAttackId,
+            IsBodyContactDamage = false,
+            HasThreatClass = hasThreat,
+            ThreatClass = threat
         };
 
         DamageResult result;
-        if (CombatSystem.Instance != null)
-        {
+        if (DamageResolver.Instance != null)
+            result = DamageResolver.Instance.Resolve(targetCol, info);
+        else if (CombatSystem.Instance != null)
             result = CombatSystem.Instance.ApplyDamage(targetCol, info);
-        }
         else
-        {
-            IDamageable damageable = targetCol.GetComponentInParent<IDamageable>();
-            result = damageable != null ? damageable.TakeDamage(info) : DamageResult.Ignored;
-        }
+            result = DamageResult.Ignored;
 
         if (result.Outcome == DamageOutcome.Parried)
         {
             NotifyParried();
+            return;
+        }
+
+        if (result.Outcome == DamageOutcome.Applied || result.Outcome == DamageOutcome.Killed)
+        {
+            EnemyArchetypeBehaviour archetype = GetComponent<EnemyArchetypeBehaviour>();
+            if (archetype != null && targetCol != null)
+                archetype.NotifySuccessfulHit(targetCol.gameObject);
         }
     }
 }

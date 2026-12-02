@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d37deaa98916a3c49868959464e60847, type: 3}
+  m_Name: STP-VS_Pembelah
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Progression.StampDefinitionSO
+  stampId: stp.vs.pembelah
+  displayName: Stamp Pembelah
+  rarity: 2
+  description: "Adds a wind projectile to a configured weapon attack (\xA725.3)."
+  effectKind: 1
+  poiseDamageBonus: 0
+  windProjectileRangeMeters: 4.5
+  windProjectileHpDamage: 18
+  configuredAttackId: configured_weapon_attack
+  obtainableFromEliteRewards: 1
+  obtainableFromTravelingAltar: 1
+  vendorDinarCost: 60
+  isVerticalSliceBaseline: 1

@@ -11,6 +11,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/EndlessArena.unity
     guid: b82504be1f0d855459c07f03c4c17af7
+  - enabled: 1
+    path: Assets/_Project/Scenes/Hub.unity
+    guid: 8d3a6dc134e0aa749833c7e7900e17a3
+  - enabled: 1
+    path: Assets/_Project/Scenes/Level1_VerticalSlice.unity
+    guid: 283bb6ddf5812b347a8b0077d156798b
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

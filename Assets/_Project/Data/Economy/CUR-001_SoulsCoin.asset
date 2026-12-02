@@ -11,10 +11,13 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1305feac268d23c4693ac21ff893a997, type: 3}
   m_Name: CUR-001_SoulsCoin
-  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Data.CurrencyDataSO
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.CurrencyDefinitionSO
   id: CUR-001
-  displayName: Souls Coin
-  englishName: Souls Coin
-  description: Primary run currency. Full weapon upgrade path (Lv1-10) costs 6,981
-    Souls Coin cumulative.
+  displayName: Dinar
+  englishName: Dinar
+  description: "Primary run currency (Dinar). Used for vendor Stamp / Heal purchases
+    and in-run economy (\xA729)."
   isPersistentMeta: 0
+  remakeCurrencyCode: DINAR
+  isPrimaryRunCurrency: 1
+  renamedFromSoulsCoin: 1

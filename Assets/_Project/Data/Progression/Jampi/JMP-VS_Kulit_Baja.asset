@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3886fb5c59325be408da3dd8e28ae835, type: 3}
+  m_Name: JMP-VS_Kulit_Baja
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Progression.JampiDefinitionSO
+  jampiId: jmp.vs.kulit.baja
+  displayName: Kulit Baja
+  rarity: 1
+  designCategory: 3
+  description: "Survival Jampi \u2014 raises Maximum HP (\xA725.2 non-damage category)."
+  maximumLevel: 5
+  levelEffects:
+  - Level: 1
+    EffectDescription: Maximum HP (Lv.1).
+    PrimaryValue: 5
+    SecondaryValue: 0
+    StatModifiers:
+    - statType: 0
+      operation: 0
+      value: 5
+      sourceId: 
+  - Level: 2
+    EffectDescription: Maximum HP (Lv.2).
+    PrimaryValue: 8.75
+    SecondaryValue: 0
+    StatModifiers:
+    - statType: 0
+      operation: 0
+      value: 8.75
+      sourceId: 
+  - Level: 3
+    EffectDescription: Maximum HP (Lv.3).
+    PrimaryValue: 12.5
+    SecondaryValue: 0
+    StatModifiers:
+    - statType: 0
+      operation: 0
+      value: 12.5
+      sourceId: 
+  - Level: 4
+    EffectDescription: Maximum HP (Lv.4).
+    PrimaryValue: 16.25
+    SecondaryValue: 0
+    StatModifiers:
+    - statType: 0
+      operation: 0
+      value: 16.25
+      sourceId: 
+  - Level: 5
+    EffectDescription: Maximum HP (Lv.5).
+    PrimaryValue: 20
+    SecondaryValue: 0
+    StatModifiers:
+    - statType: 0
+      operation: 0
+      value: 20
+      sourceId: 
+  compatibleWeaponIds: []
+  compatibleWeaponTypes: 
+  evolutionId: 
+  isEvolutionRequiredJampi: 0
+  draftAppearanceWeight: 1
+  elementalAffinity: 0
+  isVerticalSliceBaseline: 1

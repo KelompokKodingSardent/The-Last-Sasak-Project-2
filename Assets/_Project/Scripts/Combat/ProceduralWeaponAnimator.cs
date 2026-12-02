@@ -32,25 +32,53 @@ namespace TheLastSasak.Combat
 
         public void SetWeaponType(WeaponType type) => weaponType = type;
 
+        /// <summary>
+        /// Visual-only attack presentation driven by gameplay timeline duration (§6.1 / §34.4 / T-52).
+        /// Never gates damage, cancels, or combo windows.
+        /// </summary>
+        public void PlayAttack(AttackCategory category, float actionDurationSeconds)
+        {
+            float duration = Mathf.Max(0.05f, actionDurationSeconds > 0f ? actionDurationSeconds : defaultDuration);
+            switch (category)
+            {
+                case AttackCategory.Heavy:
+                case AttackCategory.CinematicCounter:
+                    StartAnim(SlashRoutine(duration, 130f));
+                    break;
+                case AttackCategory.ParryCounter:
+                case AttackCategory.DodgeCounter:
+                    StartAnim(ThrustRoutine(Mathf.Min(duration, 0.2f), 0.45f));
+                    break;
+                default:
+                    PlayAttackForWeaponType(duration);
+                    break;
+            }
+        }
+
         public void PlayAttack()
+        {
+            PlayAttackForWeaponType(defaultDuration);
+        }
+
+        void PlayAttackForWeaponType(float duration)
         {
             switch (weaponType)
             {
                 case WeaponType.Dagger:
-                    PlayThrust();
+                    StartAnim(ThrustRoutine(Mathf.Min(duration, 0.14f), 0.35f));
                     break;
                 case WeaponType.Spear:
-                    PlayLunge();
+                    StartAnim(ThrustRoutine(Mathf.Min(duration, 0.2f), 0.55f));
                     break;
                 case WeaponType.Bow:
                 case WeaponType.Other:
-                    PlayRecoil();
+                    StartAnim(RecoilRoutine(Mathf.Min(duration, 0.16f), 0.18f));
                     break;
                 case WeaponType.Axe:
-                    PlayHeavySlash();
+                    StartAnim(SlashRoutine(duration * 1.1f, 130f));
                     break;
                 default:
-                    PlaySlash();
+                    StartAnim(SlashRoutine(duration, 95f));
                     break;
             }
         }
@@ -60,6 +88,22 @@ namespace TheLastSasak.Combat
         public void PlayThrust() => StartAnim(ThrustRoutine(0.14f, 0.35f));
         public void PlayLunge() => StartAnim(ThrustRoutine(0.2f, 0.55f));
         public void PlayRecoil() => StartAnim(RecoilRoutine(0.16f, 0.18f));
+
+        /// <summary>Stops any in-flight visual and snaps Visual child back to rest pose.</summary>
+        public void ResetToRest()
+        {
+            if (_anim != null)
+            {
+                StopCoroutine(_anim);
+                _anim = null;
+            }
+
+            if (visual != null)
+            {
+                visual.localRotation = _restRotation;
+                visual.localPosition = _restPosition;
+            }
+        }
 
         private void StartAnim(IEnumerator routine)
         {

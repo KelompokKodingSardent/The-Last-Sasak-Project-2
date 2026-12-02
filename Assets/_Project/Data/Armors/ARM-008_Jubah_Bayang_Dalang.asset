@@ -59,3 +59,9 @@ MonoBehaviour:
   armorMaterial: {fileID: 0}
   armorVisualId: Jubah_Bayang_Dalang
   armorDescription: Bayangan dalang yang menipu mata dan hati musuh.
+  armorSlot: 0
+  mainAffixCategory: 0
+  mainAffixValue: 0
+  isVerticalSliceBaseline: 0
+  hubOnlyEquipOwnership: 1
+  deferredBeyondVerticalSlice: 1

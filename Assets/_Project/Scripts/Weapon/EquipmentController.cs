@@ -1,9 +1,15 @@
 using System;
-using UnityEngine;
+using TheLastSasak.Data;
 using TheLastSasak.Items.Definitions;
 using TheLastSasak.Player.Stats;
+using UnityEngine;
+
 namespace TheLastSasak.Items.Equipment
 {
+    /// <summary>
+    /// Player weapon/armor slots. Remake combat reads <see cref="ActiveWeapon"/> /
+    /// <see cref="WeaponDefinitionSO.RemakeComboChain"/> via PlayerCombatController (T-52 / T-59).
+    /// </summary>
     public class EquipmentController : MonoBehaviour
     {
         [Header("Initial Loadout (Optional)")]
@@ -24,7 +30,11 @@ namespace TheLastSasak.Items.Equipment
         private readonly PlayerEquipmentState state = new PlayerEquipmentState();
 
         private PlayerStatController statController;
+#pragma warning disable CS0618
         private PlayerActionController actionController;
+#pragma warning restore CS0618
+        private IWeaponSwitchGate weaponSwitchGate;
+        private PlayerCombatController combatController;
         private Animator animator;
         private RuntimeAnimatorController defaultAnimatorController;
         private Material defaultArmorMaterial;
@@ -37,17 +47,32 @@ namespace TheLastSasak.Items.Equipment
         public ArmorDefinitionSO EquippedArmor => state.EquippedArmor;
         public AttackDefinitionSO[] Loadout => loadout;
 
+        [Header("Hub vs Run (§14 / T-112)")]
+        [Tooltip("When false (in-run), armor swaps are blocked — pause shows build summary only.")]
+        [SerializeField] private bool allowArmorModification = true;
+
+        public bool AllowArmorModification
+        {
+            get => allowArmorModification;
+            set => allowArmorModification = value;
+        }
+
         public event Action<WeaponSlotType, WeaponDefinitionSO> OnWeaponEquipped;
         public event Action<WeaponSlotType, WeaponDefinitionSO> OnWeaponUnequipped;
         public event Action<WeaponSlotType, WeaponDefinitionSO> OnWeaponSwitched;
         public event Action<ArmorDefinitionSO> OnArmorEquipped;
         public event Action<ArmorDefinitionSO> OnArmorUnequipped;
+        public event Action<ArmorSlot, ArmorDefinitionSO> OnArmorSlotChanged;
         public event Action OnEquipmentChanged;
 
         private void Awake()
         {
             statController = GetComponent<PlayerStatController>();
+#pragma warning disable CS0618
             actionController = GetComponent<PlayerActionController>();
+#pragma warning restore CS0618
+            combatController = GetComponent<PlayerCombatController>();
+            weaponSwitchGate = GetComponent<IWeaponSwitchGate>();
             animator = GetComponentInChildren<Animator>();
 
             if (animator != null)
@@ -77,6 +102,7 @@ namespace TheLastSasak.Items.Equipment
                 state.SetArmor(initialArmor);
 
             RefreshPresentationAndStats();
+            NotifyCombatEquipmentChanged();
         }
 
         public bool TryEquipWeapon(WeaponSlotType slot, WeaponDefinitionSO weapon)
@@ -98,6 +124,7 @@ namespace TheLastSasak.Items.Equipment
 
             RefreshPresentationAndStats();
             OnEquipmentChanged?.Invoke();
+            NotifyCombatEquipmentChanged();
             return true;
         }
 
@@ -138,6 +165,7 @@ namespace TheLastSasak.Items.Equipment
 
             RefreshPresentationAndStats();
             OnEquipmentChanged?.Invoke();
+            NotifyCombatEquipmentChanged();
         }
 
         public bool TrySwitchWeaponSlot(WeaponSlotType targetSlot)
@@ -158,6 +186,7 @@ namespace TheLastSasak.Items.Equipment
             RefreshPresentationAndStats();
             OnWeaponSwitched?.Invoke(targetSlot, state.GetActiveWeapon());
             OnEquipmentChanged?.Invoke();
+            NotifyCombatEquipmentChanged();
             return true;
         }
 
@@ -183,35 +212,82 @@ namespace TheLastSasak.Items.Equipment
 
         public bool TryEquipArmor(ArmorDefinitionSO armor)
         {
-            if (armor == null || !CanModifyEquipment())
+            if (armor == null || !CanModifyEquipment() || !allowArmorModification)
                 return false;
 
-            state.SetArmor(armor);
+            ArmorSlot slot = armor.ArmorSlot != ArmorSlot.None ? armor.ArmorSlot : ArmorSlot.Chest;
+            return TryEquipArmorSlot(slot, armor);
+        }
+
+        /// <summary>§14.1 — equip into Head / Chest / Thigh / Legs (Hub only by default).</summary>
+        public bool TryEquipArmorSlot(ArmorSlot slot, ArmorDefinitionSO armor)
+        {
+            if (slot == ArmorSlot.None || armor == null || !CanModifyEquipment() || !allowArmorModification)
+                return false;
+
+            if (!state.TrySetArmorSlot(slot, armor))
+                return false;
+
             RefreshPresentationAndStats();
             OnArmorEquipped?.Invoke(armor);
+            OnArmorSlotChanged?.Invoke(slot, armor);
             OnEquipmentChanged?.Invoke();
+            NotifyCombatEquipmentChanged();
             return true;
         }
 
         public bool TryUnequipArmor()
         {
-            if (!CanModifyEquipment())
+            if (!CanModifyEquipment() || !allowArmorModification)
                 return false;
 
             ForceUnequipArmor();
             return true;
         }
 
+        public bool TryUnequipArmorSlot(ArmorSlot slot)
+        {
+            if (slot == ArmorSlot.None || !CanModifyEquipment() || !allowArmorModification)
+                return false;
+
+            ArmorDefinitionSO previous = state.GetArmor(slot);
+            if (previous == null)
+                return false;
+
+            state.TrySetArmorSlot(slot, null);
+            RefreshPresentationAndStats();
+            OnArmorUnequipped?.Invoke(previous);
+            OnArmorSlotChanged?.Invoke(slot, null);
+            OnEquipmentChanged?.Invoke();
+            NotifyCombatEquipmentChanged();
+            return true;
+        }
+
         public void ForceUnequipArmor()
         {
             ArmorDefinitionSO previousArmor = state.EquippedArmor;
-            if (previousArmor == null)
+            if (previousArmor == null && !HasAnyRemakeArmor())
                 return;
 
             state.SetArmor(null);
             RefreshPresentationAndStats();
-            OnArmorUnequipped?.Invoke(previousArmor);
+            if (previousArmor != null)
+                OnArmorUnequipped?.Invoke(previousArmor);
             OnEquipmentChanged?.Invoke();
+            NotifyCombatEquipmentChanged();
+        }
+
+        public ArmorDefinitionSO GetArmor(ArmorSlot slot) => state.GetArmor(slot);
+
+        public void SetHubEquipmentMode(bool hubMode)
+        {
+            allowArmorModification = hubMode;
+        }
+
+        bool HasAnyRemakeArmor()
+        {
+            return state.HeadArmor != null || state.ChestArmor != null ||
+                   state.ThighArmor != null || state.LegsArmor != null;
         }
 
         public void RestoreEquipmentState(
@@ -252,11 +328,56 @@ namespace TheLastSasak.Items.Equipment
             RefreshPresentationAndStats();
             OnWeaponSwitched?.Invoke(state.ActiveWeaponSlot, state.GetActiveWeapon());
             OnEquipmentChanged?.Invoke();
+            NotifyCombatEquipmentChanged();
+        }
+
+        /// <summary>
+        /// True when active weapon is Keris (or VS Keris-configured) with wind-projectile finisher (§13.2).
+        /// </summary>
+        public bool ActiveWeaponIsKeris()
+        {
+            WeaponDefinitionSO weapon = ActiveWeapon;
+            return weapon != null && weapon.WeaponType == WeaponType.Keris;
+        }
+
+        /// <summary>
+        /// True when active weapon is Kujang with ground-slam finisher (§13.3 / T-64).
+        /// </summary>
+        public bool ActiveWeaponIsKujang()
+        {
+            WeaponDefinitionSO weapon = ActiveWeapon;
+            return weapon != null && weapon.WeaponType == WeaponType.Kujang;
+        }
+
+        /// <summary>Active remake combo length, or 0 when unset.</summary>
+        public int ActiveRemakeComboHitCount()
+        {
+            WeaponDefinitionSO weapon = ActiveWeapon;
+            if (weapon == null)
+                return 0;
+            if (weapon.ComboHitCount > 0)
+                return weapon.ComboHitCount;
+            return weapon.HasRemakeComboChain ? weapon.RemakeComboChain.Count : 0;
         }
 
         private bool CanModifyEquipment()
         {
+            if (weaponSwitchGate != null)
+                return weaponSwitchGate.CanChangeEquipment();
+
+            if (combatController != null)
+                return combatController.CanChangeEquipment();
+
+#pragma warning disable CS0618
             return actionController == null || actionController.CanSwitchWeapon();
+#pragma warning restore CS0618
+        }
+
+        private void NotifyCombatEquipmentChanged()
+        {
+            if (combatController == null)
+                combatController = GetComponent<PlayerCombatController>();
+            combatController?.NotifyEquipmentChanged();
         }
 
         private void RefreshPresentationAndStats()
@@ -299,11 +420,12 @@ namespace TheLastSasak.Items.Equipment
             else if (defaultArmorMaterial != null)
                 armorRenderer.sharedMaterial = defaultArmorMaterial;
         }
+
         private IItemOwnershipQuery ownershipQuery;
 
-public void SetOwnershipQuery(IItemOwnershipQuery query)
-{
-    ownershipQuery = query;
-}
+        public void SetOwnershipQuery(IItemOwnershipQuery query)
+        {
+            ownershipQuery = query;
+        }
     }
 }

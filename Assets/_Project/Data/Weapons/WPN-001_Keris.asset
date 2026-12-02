@@ -13,40 +13,59 @@ MonoBehaviour:
   m_Name: WPN-001_Keris
   m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.WeaponDefinitionSO
   itemId: wpn-001
-  displayName: Keris
-  description: Every 3rd strike deals +35% Armor-Piercing Poison damage
+  displayName: "Keris \u2014 Pusaka Sukarara"
+  description: Precision 5-hit chain; fifth strike releases a straight wind wave
+    (4.5 m).
   icon: {fileID: 0}
   category: 0
   maxStackSize: 1
   statModifiers: []
-  weaponType: 0
-  englishName: Kris
-  culturalOrigin: Jawa
-  rarity: 0
+  weaponType: 6
+  englishName: "Keris \u2014 Heirloom of Sukarara"
+  culturalOrigin: Sasak / Lombok
+  rarity: 1
   unlockLevel: 1
-  baseDamage: 10
-  attackSpeed: 1.35
-  range: 1.8
+  baseDamage: 18
+  attackSpeed: 1
+  range: 2.4
   critChance: 0.15
-  critMultiplier: 1.75
-  parryType: 1
-  uniqueMechanic: Every 3rd strike deals +35% Armor-Piercing Poison damage
-  activeSkillName: Luk Berbisa
-  activeSkillDescription: Dash thrust inflicting Poison DoT
-  maxUpgradeLevel: 10
-  source: Starter forge / Level 1 drops
+  critMultiplier: 1.5
+  parryType: 0
+  uniqueMechanic: Precision 5-hit chain; fifth strike releases a straight wind wave
+    (4.5 m).
+  activeSkillName: Angin Sukarara
+  activeSkillDescription: "Fifth-hit wind projectile \u2014 baseline range 4.5 m
+    (\xA713.2)."
+  maxUpgradeLevel: 7
+  source: Vertical Slice starter / Level-Up Draft
   loreId: LOR-W01
-  flavorText: Bilah berkelok yang menyimpan bisikan kutukan leluhur.
+  flavorText: "Bilah pusaka Sukarara \u2014 cepat, sempit, dan memburu satu sasaran."
   comboChain: []
   animatorOverride: {fileID: 0}
+  basePoiseDamage: 12
+  attackAngleDegrees: 85
+  comboHitCount: 5
+  totalComboDuration: 1.65
+  remakeComboChain:
+  - {fileID: 11400000, guid: 63591ecb62e34424fa25fae0ac6efd9a, type: 2}
+  - {fileID: 11400000, guid: 3638d5bb813e6b44cb4a23d2fa4adb80, type: 2}
+  - {fileID: 11400000, guid: a9890a7be9de1d943a9024283d2e4782, type: 2}
+  - {fileID: 11400000, guid: 9dfbcbc7f55e2c441befad2a3468cf6c, type: 2}
+  - {fileID: 11400000, guid: 841e46ddd5d7d244980c39d0fd524efa, type: 2}
+  finisherKind: 1
+  finisherProjectileRange: 4.5
+  finisherAoERadius: 0
+  isVerticalSliceWeapon: 1
+  deferredBeyondVerticalSlice: 0
   weaponVisualId: Keris
-  weaponDescription: Bilah berkelok yang menyimpan bisikan kutukan leluhur.
+  weaponDescription: "Bilah pusaka Sukarara \u2014 cepat, sempit, dan memburu satu
+    sasaran."
   baseModifiers:
   - statType: 1
     operation: 0
-    value: 10
+    value: 18
     sourceId: 
   - statType: 2
     operation: 1
-    value: 0.35000002
+    value: 0
     sourceId: 

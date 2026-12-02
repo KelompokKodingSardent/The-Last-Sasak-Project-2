@@ -1,26 +1,30 @@
 using System.Collections;
+using TheLastSasak.Presentation;
 using UnityEngine;
 
+/// <summary>
+/// Legacy cutscene runner. AdapterWrap → <see cref="DialogueDirector"/> for Bos_01 (T-103).
+/// </summary>
 public class SequenceManager : MonoBehaviour
 {
     public static SequenceManager Instance;
 
     [Header("Managers Reference")]
     public UIDialogueManager dialogueManager;
-    public PlayerMovement playerMovement; // Masukkan referensi player ke sini
+    public PlayerMovement playerMovement;
 
-    private bool isWaitingForDialogue = false;
+    private bool isWaitingForDialogue;
 
     private void Awake()
     {
-        // Setup Singleton
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        if (Instance == null)
+            Instance = this;
+        else
+            Destroy(gameObject);
     }
 
     private void OnEnable()
     {
-        // Mendengarkan sinyal dari UIDialogueManager saat player klik Next
         UIDialogueManager.OnDialogueFinished += ResumeFromDialogue;
     }
 
@@ -34,18 +38,27 @@ public class SequenceManager : MonoBehaviour
         isWaitingForDialogue = false;
     }
 
-    // Dipanggil oleh objek Trigger di dalam game
     public void StartCutscene(CutsceneSequence sequence)
     {
+        if (sequence == null)
+            return;
+
+        // Remake path: Bos_01 prefers non-blocking DialogueDirector (§39.3).
+        if (DialogueDirector.Instance != null &&
+            sequence.name.IndexOf("Bos_01", System.StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            if (DialogueDirector.Instance.TryPlayLegacyBos01())
+                return;
+        }
+
         StartCoroutine(RunSequence(sequence));
     }
 
     private IEnumerator RunSequence(CutsceneSequence sequence)
     {
-        // 1. Kunci Pergerakan Player saat cutscene mulai
-        if (playerMovement != null) playerMovement.SetMovementState(false);
+        if (playerMovement != null)
+            playerMovement.SetMovementState(false);
 
-        // 2. Baca naskah baris per baris (Looping step)
         foreach (CutsceneAction step in sequence.sequenceSteps)
         {
             switch (step.actionType)
@@ -53,39 +66,34 @@ public class SequenceManager : MonoBehaviour
                 case CutsceneActionType.SwitchCamera:
                     CameraEventManager.TriggerSwitchCamera(step.cameraID);
                     if (step.waitForCompletion)
-                    {
                         yield return new WaitForSeconds(step.waitTime);
-                    }
                     break;
 
                 case CutsceneActionType.PlayDialogue:
                     isWaitingForDialogue = true;
-                    dialogueManager.PlayDialogue(step);
-                    
+                    if (dialogueManager != null)
+                        dialogueManager.PlayDialogue(step);
+
                     if (step.waitForCompletion)
-                    {
-                        // Tunggu (Pause urutan) sampai player menekan spasi/klik
                         yield return new WaitUntil(() => !isWaitingForDialogue);
-                    }
                     break;
 
                 case CutsceneActionType.WaitDuration:
                     if (step.waitForCompletion)
-                    {
                         yield return new WaitForSeconds(step.waitTime);
-                    }
                     break;
 
                 case CutsceneActionType.EndCutscene:
-                    goto EndSequence; // Lompat ke bagian akhir
+                    goto EndSequence;
             }
         }
 
         EndSequence:
-        // 3. Selesai! Kembalikan semuanya ke kondisi normal
-        dialogueManager.HideDialogue();
-        CameraEventManager.TriggerSwitchCamera("Player"); // Otomatis balik ke kamera player
+        if (dialogueManager != null)
+            dialogueManager.HideDialogue();
+        CameraEventManager.TriggerSwitchCamera("Player");
 
-        if (playerMovement != null) playerMovement.SetMovementState(true);
+        if (playerMovement != null)
+            playerMovement.SetMovementState(true);
     }
 }

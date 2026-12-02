@@ -55,3 +55,9 @@ MonoBehaviour:
   armorMaterial: {fileID: 0}
   armorVisualId: Loreng_Macan_Putih
   armorDescription: Loreng macan yang tak pernah diam di medan perang.
+  armorSlot: 0
+  mainAffixCategory: 0
+  mainAffixValue: 0
+  isVerticalSliceBaseline: 0
+  hubOnlyEquipOwnership: 1
+  deferredBeyondVerticalSlice: 1

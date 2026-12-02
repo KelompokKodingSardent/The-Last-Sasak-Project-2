@@ -20,3 +20,6 @@ MonoBehaviour:
   knockbackResistance: 0
   moveSpeed: 5
   staminaRegen: 15
+  staminaGatesCombatActions: 0
+  postHitDirectDamageGrace: 0.45
+  environmentalHazardTickInterval: 0.75

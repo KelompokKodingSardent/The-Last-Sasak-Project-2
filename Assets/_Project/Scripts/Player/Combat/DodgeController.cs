@@ -1,99 +1,35 @@
-using System.Collections;
+using System;
 using UnityEngine;
-using TheLastSasak.Items.Artifact;
-using TheLastSasak.Player.Stats;
+
+/// <summary>
+/// LEGACY Dodge facade — T-54 AdapterWrap (dash host merged into <see cref="ParryDodgeController"/>).
+/// Perfect Dodge validation lands in T-55. Prefab script GUID preserved.
+/// </summary>
+[Obsolete("T-54: Use ParryDodgeController.TryDodge for dash. DodgeController only preserves prefab wiring.")]
+[DefaultExecutionOrder(-19)]
 public class DodgeController : MonoBehaviour
 {
-    PlayerMovementConfig config;
+    ParryDodgeController authority;
     PlayerMotor motor;
-    PlayerInputReader input;
-    PlayerFacingController facing;
-    PlayerActionController actions;
-    PlayerStatController stats;
-    InvulnerabilityHandler invuln;
-    ArtifactController artifact;
-    PlayerAnimationController anim;
-
-    float cooldown;
-    Coroutine dodgeRoutine;
 
     void Awake()
     {
+        authority = GetComponent<ParryDodgeController>();
+        if (authority == null)
+            authority = gameObject.AddComponent<ParryDodgeController>();
+
         motor = GetComponent<PlayerMotor>();
-        input = GetComponent<PlayerInputReader>();
-        facing = GetComponent<PlayerFacingController>();
-        actions = GetComponent<PlayerActionController>();
-        stats = GetComponent<PlayerStatController>();
-        invuln = GetComponent<InvulnerabilityHandler>();
-        artifact = GetComponent<ArtifactController>();
-        anim = GetComponent<PlayerAnimationController>();
-
-        if (motor != null)
-            config = motor.Config;
-    }
-
-    void Start()
-    {
-        if (config == null && motor != null)
-            config = motor.Config;
+        if (motor != null && motor.Config != null)
+            authority.BindMovementConfig(motor.Config);
     }
 
     public void BindConfig(PlayerMovementConfig movementConfig)
     {
-        config = movementConfig;
+        authority?.BindMovementConfig(movementConfig);
     }
 
     public bool TryDodge()
     {
-        if (cooldown > 0f || motor == null)
-            return false;
-
-        if (actions != null && !actions.CanEnter(PlayerActionState.Dodging))
-            return false;
-
-        Vector3 dir = facing != null && input != null && input.Move.sqrMagnitude > 0.01f
-            ? facing.GetCameraRelativeMove(input.Move)
-            : transform.forward;
-
-        dir.y = 0f;
-        if (dir.sqrMagnitude < 0.01f)
-            dir = transform.forward;
-        dir.Normalize();
-
-        float duration = config != null ? config.DodgeDuration : 0.22f;
-        float distance = config != null ? config.DodgeDistance : 5f;
-        float iframe = config != null ? config.DodgeIFrame : 0.18f;
-        float baseCooldown = config != null ? config.DodgeCooldown : 0.45f;
-        float recoveryMult = stats != null ? Mathf.Max(0.25f, stats.FinalDodgeRecoveryMultiplier) : 1f;
-
-        if (dodgeRoutine != null)
-            StopCoroutine(dodgeRoutine);
-
-        actions?.SetState(PlayerActionState.Dodging);
-        facing?.FaceDirection(dir, instant: true);
-        motor.AddDash(dir * distance, duration);
-        invuln?.Activate(iframe);
-        artifact?.NotifyDodgeSuccess();
-        anim?.PlayDodge();
-
-        cooldown = baseCooldown / recoveryMult;
-        dodgeRoutine = StartCoroutine(DodgeRoutine(duration));
-        return true;
-    }
-
-    IEnumerator DodgeRoutine(float duration)
-    {
-        yield return new WaitForSeconds(duration);
-
-        if (actions != null && actions.State == PlayerActionState.Dodging)
-            actions.SetState(PlayerActionState.Idle);
-
-        dodgeRoutine = null;
-    }
-
-    void Update()
-    {
-        if (cooldown > 0f)
-            cooldown -= Time.deltaTime;
+        return authority != null && authority.TryDodge();
     }
 }

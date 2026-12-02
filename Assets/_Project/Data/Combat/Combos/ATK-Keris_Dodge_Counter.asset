@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 844cd58fefaf08240863024279a28984, type: 3}
+  m_Name: ATK-Keris_Dodge_Counter
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Data.AttackComboSO
+  attackID: keris_dodge_counter
+  attackCategory: 3
+  totalActionDuration: 0.39000002
+  startupRange: {x: 0, y: 0.12820512}
+  activeRange: {x: 0.12820512, y: 0.48717946}
+  comboTransitionRange: {x: 0.55, y: 1}
+  cancelToDashRange: {x: 0.58974355, y: 1}
+  cancelToParryRange: {x: 0.58974355, y: 1}
+  damageMultiplier: 1.5
+  poiseMultiplier: 1.35
+  lungeDistance: 0.28
+  hitstopDuration: 0.045
+  traumaAmount: 0.75

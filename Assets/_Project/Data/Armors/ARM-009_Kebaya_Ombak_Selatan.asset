@@ -54,3 +54,9 @@ MonoBehaviour:
   armorMaterial: {fileID: 0}
   armorVisualId: Kebaya_Ombak_Selatan
   armorDescription: Kebaya ombak yang merawat napas di tepi kehancuran.
+  armorSlot: 0
+  mainAffixCategory: 0
+  mainAffixValue: 0
+  isVerticalSliceBaseline: 0
+  hubOnlyEquipOwnership: 1
+  deferredBeyondVerticalSlice: 1

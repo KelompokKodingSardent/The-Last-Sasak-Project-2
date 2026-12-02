@@ -396,13 +396,13 @@ namespace TheLastSasak.Diagnostics
                 }
                 if (GUILayout.Button("Damage -25"))
                 {
-                    _playerHealth.TakeDamage(DamageInfo.Create(25f, gameObject, false));
+                    ApplyDamageSafe(_playerHealth.gameObject, 25f);
                     Log("Player menerima 25 damage.");
                 }
                 if (GUILayout.Button("Kill Player"))
                 {
                     _godMode = false;
-                    _playerHealth.TakeDamage(DamageInfo.Create(99999f, gameObject, false));
+                    ApplyDamageSafe(_playerHealth.gameObject, 99999f);
                     Log("Player dieliminasi.");
                 }
                 GUILayout.EndHorizontal();
@@ -1104,6 +1104,48 @@ namespace TheLastSasak.Diagnostics
                     RunInlineDiagnostic();
                 }
             }
+
+            if (GUILayout.Button("T-125 Run Quality Gates (§45.1–45.10)", GUILayout.Height(30)))
+            {
+                var qg = FindFirstObjectByType<QualityGateRunner>();
+                if (qg != null)
+                {
+                    qg.RunAllDeterministicGates();
+                    Log(qg.LastRunAllPassed
+                        ? "T-125 Quality Gates PASSED — lihat Console."
+                        : "T-125 Quality Gates FAILED — lihat Console.");
+                }
+                else
+                {
+                    var results = QualityGateRunner.EvaluateAllDeterministic();
+                    string report = QualityGateRunner.FormatReport(results, includePerformanceScaffold: false);
+                    bool failed = false;
+                    for (int i = 0; i < results.Count; i++)
+                    {
+                        if (!results[i].Passed)
+                        {
+                            failed = true;
+                            break;
+                        }
+                    }
+
+                    if (failed)
+                        Debug.LogError(report);
+                    else
+                        Debug.Log(report);
+                    Log(failed ? "T-125 Quality Gates FAILED." : "T-125 Quality Gates PASSED.");
+                }
+            }
+
+            if (GUILayout.Button("T-125 Performance Scaffold (§45.11)", GUILayout.Height(26)))
+            {
+                QualityGateResult perf = QualityGateRunner.EvaluatePerformanceScaffold();
+                if (perf.Passed)
+                    Debug.Log(perf.ToString());
+                else
+                    Debug.LogError(perf.ToString());
+                Log("T-125 Performance scaffold logged — record Dev vs Release FPS separately.");
+            }
             GUILayout.EndVertical();
         }
 
@@ -1730,10 +1772,24 @@ namespace TheLastSasak.Diagnostics
             if (CombatSystem.Instance != null)
             {
                 CombatSystem.Instance.ApplyDamage(target, info);
+                return;
             }
-            else
+
+            if (DamageResolver.Instance != null)
+            {
+                DamageResolver.Instance.Resolve(target, info);
+                return;
+            }
+
+            // Last-resort diagnostics path when resolvers are absent from the loaded scene.
+            DamageResolver.AllowDirectTakeDamage = true;
+            try
             {
                 target.GetComponentInParent<IDamageable>()?.TakeDamage(info);
+            }
+            finally
+            {
+                DamageResolver.AllowDirectTakeDamage = false;
             }
         }
 
@@ -1954,7 +2010,7 @@ namespace TheLastSasak.Diagnostics
                 $"Equip: {(_equipmentController != null ? "OK" : "MISSING")} | " +
                 $"GameMgr: {(GameManager.Instance != null ? "OK" : "MISSING")} | " +
                 $"CombatSys: {(CombatSystem.Instance != null ? "OK" : "MISSING")} | " +
-                $"PoolMgr: {(ObjectPoolManager.Instance != null ? "OK" : "MISSING")} | " +
+                $"PoolMgr: {(PoolManager.Instance != null ? "OK" : "MISSING")} | " +
                 $"Wallet: {(CurrencyWallet.Instance != null ? "OK" : "MISSING")} | " +
                 $"ExpSys: {(ExperienceSystem.Instance != null ? "OK" : "MISSING")} | " +
                 $"SaveSys: {(SaveSystem.Instance != null ? "OK" : "MISSING")} | " +

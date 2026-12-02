@@ -1,3 +1,4 @@
+using TheLastSasak.World.Budgets;
 using UnityEngine;
 
 public class ArenaHazardZone : MonoBehaviour
@@ -24,6 +25,13 @@ public class ArenaHazardZone : MonoBehaviour
         LayerMask playerMask,
         GameObject customPrefab = null)
     {
+        if (!EnemySpawnBudget.TryAuthorizeHazardStatic(out string reject))
+        {
+            if (!string.IsNullOrEmpty(reject))
+                Debug.LogWarning($"[ArenaHazardZone] {reject}");
+            return null;
+        }
+
         GameObject root;
         if (customPrefab != null)
         {
@@ -56,7 +64,19 @@ public class ArenaHazardZone : MonoBehaviour
             zone = root.AddComponent<ArenaHazardZone>();
 
         zone.Initialize(radius, damagePerTick, duration, tickInterval, owner, playerMask);
+
+        if (!EnemySpawnBudget.TryRegisterHazardStatic(root))
+        {
+            Object.Destroy(root);
+            return null;
+        }
+
         return zone;
+    }
+
+    private void OnDestroy()
+    {
+        EnemySpawnBudget.ReleaseHazardStatic(gameObject);
     }
 
     private void Initialize(float radius, float damage, float duration, float tickInterval, GameObject owner, LayerMask mask)
@@ -97,25 +117,17 @@ public class ArenaHazardZone : MonoBehaviour
             Collider col = _hitBuffer[i];
             if (col == null) continue;
 
-            DamageInfo info = new DamageInfo
-            {
-                Amount = _damagePerTick,
-                Instigator = _owner != null ? _owner : gameObject,
-                HitPoint = transform,
-                CanBeParried = false,
-                Stagger = 8f,
-                AttackId = _attackId
-            };
+            DamageInfo info = DamageInfo.Create(_damagePerTick, _owner != null ? _owner : gameObject, canBeParried: false);
+            info.HitPoint = transform;
+            info.Stagger = 8f;
+            info.PoiseDamage = 8f;
+            info.AttackId = _attackId;
+            info.IsEnvironmentalHazard = true;
 
             if (CombatSystem.Instance != null)
-            {
                 CombatSystem.Instance.ApplyDamage(col, info);
-            }
-            else
-            {
-                IDamageable dmg = col.GetComponentInParent<IDamageable>();
-                dmg?.TakeDamage(info);
-            }
+            else if (DamageResolver.Instance != null)
+                DamageResolver.Instance.Resolve(col, info);
         }
     }
 }

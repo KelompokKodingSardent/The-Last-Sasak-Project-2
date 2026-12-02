@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01ecc0a414141c749bf483bfd3e84114, type: 3}
+  m_Name: EVO-VS_Keris_Nagasasra_Badai
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Progression.WeaponEvolutionDefinitionSO
+  evolutionId: evo.vs.keris.nagasasra.badai
+  displayName: Keris Nagasasra Badai
+  description: "Keris Lv.7 + Jampi Angin Rinjani at an authorized Evolution Altar
+    (\xA726.1\u201326.2)."
+  effectSummary: Weapon thrusts summon chained lightning.
+  requiredWeaponId: wpn-001
+  requiredWeaponType: 6
+  requiredWeaponLevel: 7
+  requiredJampi: {fileID: 11400000, guid: d31b434d5a0cca1479c959c0b8c31666, type: 2}
+  requiredJampiId: jmp.vs.angin.rinjani
+  effectKind: 1
+  effectPrimaryValue: 28
+  effectSecondaryValue: 4
+  guaranteedDraftSites: 0100000002000000
+  enablesGuaranteedJampiDraft: 1
+  isVerticalSliceBaseline: 1

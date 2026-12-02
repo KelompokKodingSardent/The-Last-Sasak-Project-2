@@ -58,3 +58,9 @@ MonoBehaviour:
   armorMaterial: {fileID: 0}
   armorVisualId: Zirah_Bulu_Beruang
   armorDescription: Bulutangkis kutukan rimba yang memacu darah pemburu.
+  armorSlot: 0
+  mainAffixCategory: 0
+  mainAffixValue: 0
+  isVerticalSliceBaseline: 0
+  hubOnlyEquipOwnership: 1
+  deferredBeyondVerticalSlice: 1

@@ -14,7 +14,21 @@ namespace TheLastSasak.EditorTools
         public const string Artifacts = DataRoot + "/Artifacts";
         public const string Enemies = DataRoot + "/Enemies";
         public const string Bosses = DataRoot + "/Bosses";
+        public const string BossPatterns = Bosses + "/Patterns";
+        public const string World = DataRoot + "/World";
+        public const string WorldChunks = World + "/Chunks";
         public const string Economy = DataRoot + "/Economy";
+        public const string CombatCombos = DataRoot + "/Combat/Combos";
+        public const string CombatAnomalies = DataRoot + "/Combat/Anomalies";
+        public const string CombatDisorder = DataRoot + "/Combat/Disorder";
+        public const string Progression = DataRoot + "/Progression";
+        public const string ProgressionJampi = Progression + "/Jampi";
+        public const string ProgressionStamps = Progression + "/Stamps";
+        public const string ProgressionEvolutions = Progression + "/Evolutions";
+        public const string ProgressionConfigs = Progression + "/Configs";
+        public const string Systems = DataRoot + "/Systems";
+        public const string Presentation = DataRoot + "/Presentation";
+        public const string PlayerData = DataRoot + "/player";
         public const string Materials = Root + "/Art/GreyboxMaterials";
         public const string Prefabs = Root + "/Prefabs/Greybox";
         public const string ScenesGreybox = Root + "/Scenes/Greybox";
@@ -29,7 +43,21 @@ namespace TheLastSasak.EditorTools
             Artifacts,
             Enemies,
             Bosses,
+            BossPatterns,
+            World,
+            WorldChunks,
             Economy,
+            CombatCombos,
+            CombatAnomalies,
+            CombatDisorder,
+            Progression,
+            ProgressionJampi,
+            ProgressionStamps,
+            ProgressionEvolutions,
+            ProgressionConfigs,
+            Systems,
+            Presentation,
+            PlayerData,
             Materials,
             Prefabs,
             ScenesGreybox,

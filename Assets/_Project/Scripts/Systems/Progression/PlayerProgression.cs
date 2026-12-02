@@ -1,6 +1,9 @@
 using UnityEngine;
 using TheLastSasak.Player.Stats;
 
+/// <summary>
+/// Applies per-level run bonuses when <see cref="ExperienceSystem"/> levels up (T-90).
+/// </summary>
 public class PlayerProgression : MonoBehaviour
 {
     public float HealthPerLevel = 8f;
@@ -18,11 +21,13 @@ public class PlayerProgression : MonoBehaviour
     private void OnEnable()
     {
         GameEvents.OnExperienceChanged += HandleExperienceChanged;
+        ExperienceSystem.OnLevelUp += HandleLevelUp;
     }
 
     private void OnDisable()
     {
         GameEvents.OnExperienceChanged -= HandleExperienceChanged;
+        ExperienceSystem.OnLevelUp -= HandleLevelUp;
     }
 
     private void Start()
@@ -33,11 +38,21 @@ public class PlayerProgression : MonoBehaviour
         }
     }
 
+    private void HandleLevelUp(int newLevel)
+    {
+        ApplyLevel(newLevel);
+    }
+
     private void HandleExperienceChanged(int exp, int level)
+    {
+        ApplyLevel(level);
+    }
+
+    private void ApplyLevel(int level)
     {
         int clampedLevel = Mathf.Max(1, level);
 
-        // Reset bonus level saat run baru dimulai ulang (level kembali ke 1)
+        // Reset bonus when a new run restarts at level 1.
         if (clampedLevel < _appliedLevel)
         {
             _appliedLevel = clampedLevel;

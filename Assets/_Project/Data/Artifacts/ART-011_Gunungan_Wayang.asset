@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Gunungan Wayang
   description: Blocks 100% of lethal hit and roots player for 2s
   icon: {fileID: 0}
-  category: 0
+  category: 2
   maxStackSize: 1
   statModifiers: []
   culturalOrigin: Jawa
@@ -39,3 +39,13 @@ MonoBehaviour:
   flavorText: Gunungan yang menutup layar ajal untuk sejenak.
   passiveDescription: Blocks 100% of lethal hit and roots player for 2s
   artifactVisual: {fileID: 0}
+  activeKind: 0
+  aoeRadiusMeters: 0
+  aoeHpDamage: 0
+  ordinaryEnemyStopSeconds: 0
+  eliteBossPoiseDamage: 0
+  grantsFreeBossStun: 0
+  shieldHp: 0
+  isVerticalSliceBaseline: 0
+  deferredBeyondVerticalSlice: 1
+  usesExplicitActivationState: 1

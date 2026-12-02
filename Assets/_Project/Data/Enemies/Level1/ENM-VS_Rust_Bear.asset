@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb11c5288c282964d9073c2dfb0ef7ac, type: 3}
+  m_Name: ENM-VS_Rust_Bear
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinitionSO
+  designId: enm.vs.rust.bear
+  englishName: Rust Bear
+  levelIndex: 1
+  areaName: "Vertical Slice \u2014 Level 1"
+  tier: 1
+  role: 3
+  hpMultiplier: 1
+  damageMultiplier: 1
+  attackPattern: Short red claw cone; resists ordinary hitstun while Poise > 0
+  telegraph: Short red claw cone 0.65s
+  weakness: 
+  resistance: 
+  immunities: 
+  dropTableId: 
+  loreId: 
+  designNote: Elite Tank.
+  title: 
+  phaseCount: 0
+  phase1Desc: 
+  phase2Desc: 
+  phase3Desc: 
+  enrageTimer: 0
+  targetCombatSeconds: 0
+  mainReward: 
+  DisplayName: Rust Bear
+  Archetype: 6
+  MaxHealth: 260
+  MoveSpeed: 2.6
+  DetectRange: 12
+  AttackRange: 2.5
+  AttackDamage: 18
+  AttackCooldown: 1.2
+  ExpReward: 65
+  SoulsReward: 8
+  Attack: {fileID: 0}
+  IdealCombatDistance: 2.2
+  SpacingTolerance: 0.45
+  StrafeSpeed: 2.2
+  RepositionSpeed: 3.6
+  RotationSpeed: 12
+  StaggerPunishDuration: 2
+  AttackDecisionDelay: {x: 0.25, y: 0.55}
+  PreferredZone: 0
+  FlankAngle: 95
+  AllowRearFlank: 0
+  PlayerFacingAvoidAngle: 45
+  FlankRepositionChance: 0.65
+  CanSideDash: 0
+  SideDashDistance: 2.2
+  SideDashDuration: 0.18
+  SideDashCooldown: 2.6
+  SeparationRadius: 1.35
+  SeparationStrength: 2.4
+  MinSafeDistance: 0
+  RequireLineOfSight: 0
+  ObstacleLayerMask:
+    serializedVersion: 2
+    m_Bits: 0
+  BaseStaggerResistance: 0.35
+  HasFrontalGuard: 1
+  FrontalGuardAngle: 110
+  IsEliteOrBoss: 1
+  StaggerGrowthPerBreak: 0.2
+  BossStages: []
+  AttackPatterns:
+  - {fileID: 11400000, guid: 94cb766c12e2a464aacb58bec4124170, type: 2}
+  remakeRosterArchetype: 3
+  maxPoise: 120
+  isVerticalSliceLevel1Roster: 1
+  deferredBeyondVerticalSlice: 0
+  remakeRoleSummary: Elite Tank.
+  resistsOrdinaryHitstunWhilePoiseAboveZero: 1
+  remakeBossPatterns: []
+  remakePhase2HpThresholdNormalized: 0.5
+  remakeTargetDurationMinSeconds: 90
+  remakeTargetDurationMaxSeconds: 150

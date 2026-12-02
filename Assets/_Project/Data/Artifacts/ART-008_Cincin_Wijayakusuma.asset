@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Cincin Wijayakusuma
   description: Revive at 100% HP + 500% DMG AoE wipeout, once per run
   icon: {fileID: 0}
-  category: 0
+  category: 2
   maxStackSize: 1
   statModifiers: []
   culturalOrigin: Jawa
@@ -39,3 +39,13 @@ MonoBehaviour:
   flavorText: Bunga yang mekar sekali di ambang kematian.
   passiveDescription: Revive at 100% HP + 500% DMG AoE wipeout, once per run
   artifactVisual: {fileID: 0}
+  activeKind: 0
+  aoeRadiusMeters: 0
+  aoeHpDamage: 0
+  ordinaryEnemyStopSeconds: 0
+  eliteBossPoiseDamage: 0
+  grantsFreeBossStun: 0
+  shieldHp: 0
+  isVerticalSliceBaseline: 0
+  deferredBeyondVerticalSlice: 1
+  usesExplicitActivationState: 1

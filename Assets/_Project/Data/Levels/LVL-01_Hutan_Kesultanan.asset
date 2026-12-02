@@ -16,10 +16,104 @@ MonoBehaviour:
   id: LVL-01
   levelName: Hutan Kesultanan
   biomeName: Forest
-  coreLesson: Basic Combat & Parry
+  coreLesson: Basic Combat, Parry, Zone progression, Fork, Vendor, Relic, Boss.
+  biomeId: 1
   baseEnemyHP: 50
   baseEnemyDamage: 8
   recommendedPlayerHP: 100
   recommendedPlayerDEF: 5
   recommendedPlayerDPS: 15
   targetNormalTTK: 3.3
+  zoneITargetXp: 280
+  zoneIICumulativeXp: 980
+  zoneIIIBossEntryXp: 1560
+  bossXpOnlyAfterDefeat: 1
+  zoneIDinar: {x: 30, y: 35}
+  zoneIIDinar: {x: 80, y: 105}
+  zoneIIIDinar: {x: 65, y: 75}
+  zones:
+  - zone: 1
+    minChunks: 2
+    maxChunks: 3
+    targetXp: 280
+    dinarBudgetRange: {x: 30, y: 35}
+    preferredChunks:
+    - {fileID: 11400000, guid: 2935bfcd1b619a244832d5f675a84af5, type: 2}
+    - {fileID: 11400000, guid: 5816e008c04e0e74098386c1de2c3509, type: 2}
+    - {fileID: 11400000, guid: 7afb9641e21536746a8d7719592e528c, type: 2}
+    encounterPool: []
+    includesGreedBell: 0
+    includesVendor: 0
+    includesSingleBranchFork: 0
+    includesRelicAltar: 0
+    includesBossApproach: 0
+    includesBossArena: 0
+  - zone: 2
+    minChunks: 3
+    maxChunks: 4
+    targetXp: 980
+    dinarBudgetRange: {x: 80, y: 105}
+    preferredChunks:
+    - {fileID: 11400000, guid: 637c9f79d20229243b555c2a0264916e, type: 2}
+    - {fileID: 11400000, guid: 62cbecf579dfe474cb9a661edc82390b, type: 2}
+    - {fileID: 11400000, guid: 957708de673659a47b7d211cdeb32299, type: 2}
+    - {fileID: 11400000, guid: a12c175eec4a2d34fb7a9091a4db2e3f, type: 2}
+    - {fileID: 11400000, guid: 2935bfcd1b619a244832d5f675a84af5, type: 2}
+    encounterPool: []
+    includesGreedBell: 1
+    includesVendor: 1
+    includesSingleBranchFork: 1
+    includesRelicAltar: 0
+    includesBossApproach: 0
+    includesBossArena: 0
+  - zone: 3
+    minChunks: 2
+    maxChunks: 5
+    targetXp: 1560
+    dinarBudgetRange: {x: 65, y: 75}
+    preferredChunks:
+    - {fileID: 11400000, guid: 1d4c4b02adf3822498f37e0bb9c55bd3, type: 2}
+    - {fileID: 11400000, guid: 21a46454bcac848479668282f0ee5ad4, type: 2}
+    - {fileID: 11400000, guid: 21a46454bcac848479668282f0ee5ad4, type: 2}
+    encounterPool: []
+    includesGreedBell: 0
+    includesVendor: 0
+    includesSingleBranchFork: 0
+    includesRelicAltar: 1
+    includesBossApproach: 1
+    includesBossArena: 1
+  forkBranchA: {fileID: 11400000, guid: 2935bfcd1b619a244832d5f675a84af5, type: 2}
+  forkBranchB: {fileID: 11400000, guid: 5816e008c04e0e74098386c1de2c3509, type: 2}
+  vendorChunk: {fileID: 11400000, guid: 7179006092a6a4e408b0ee12a54baae0, type: 2}
+  greedBellChunk: {fileID: 11400000, guid: 957708de673659a47b7d211cdeb32299, type: 2}
+  relicAltarChunk: {fileID: 11400000, guid: 1d4c4b02adf3822498f37e0bb9c55bd3, type: 2}
+  bossApproachChunk: {fileID: 11400000, guid: 21a46454bcac848479668282f0ee5ad4, type: 2}
+  bossArenaChunk: {fileID: 11400000, guid: 21a46454bcac848479668282f0ee5ad4, type: 2}
+  recoveryChunk: {fileID: 11400000, guid: 1d4c4b02adf3822498f37e0bb9c55bd3, type: 2}
+  eliteChunk: {fileID: 11400000, guid: a12c175eec4a2d34fb7a9091a4db2e3f, type: 2}
+  chunkLibrary:
+  - {fileID: 11400000, guid: 2935bfcd1b619a244832d5f675a84af5, type: 2}
+  - {fileID: 11400000, guid: 5816e008c04e0e74098386c1de2c3509, type: 2}
+  - {fileID: 11400000, guid: 7afb9641e21536746a8d7719592e528c, type: 2}
+  - {fileID: 11400000, guid: 637c9f79d20229243b555c2a0264916e, type: 2}
+  - {fileID: 11400000, guid: 62cbecf579dfe474cb9a661edc82390b, type: 2}
+  - {fileID: 11400000, guid: 7179006092a6a4e408b0ee12a54baae0, type: 2}
+  - {fileID: 11400000, guid: 957708de673659a47b7d211cdeb32299, type: 2}
+  - {fileID: 11400000, guid: 21a46454bcac848479668282f0ee5ad4, type: 2}
+  - {fileID: 11400000, guid: 1d4c4b02adf3822498f37e0bb9c55bd3, type: 2}
+  - {fileID: 11400000, guid: a12c175eec4a2d34fb7a9091a4db2e3f, type: 2}
+  curatedFallbackSequence:
+  - {fileID: 11400000, guid: 2935bfcd1b619a244832d5f675a84af5, type: 2}
+  - {fileID: 11400000, guid: 5816e008c04e0e74098386c1de2c3509, type: 2}
+  - {fileID: 11400000, guid: 7afb9641e21536746a8d7719592e528c, type: 2}
+  - {fileID: 11400000, guid: 2935bfcd1b619a244832d5f675a84af5, type: 2}
+  - {fileID: 11400000, guid: 7179006092a6a4e408b0ee12a54baae0, type: 2}
+  - {fileID: 11400000, guid: 637c9f79d20229243b555c2a0264916e, type: 2}
+  - {fileID: 11400000, guid: 62cbecf579dfe474cb9a661edc82390b, type: 2}
+  - {fileID: 11400000, guid: 1d4c4b02adf3822498f37e0bb9c55bd3, type: 2}
+  - {fileID: 11400000, guid: 21a46454bcac848479668282f0ee5ad4, type: 2}
+  - {fileID: 11400000, guid: 21a46454bcac848479668282f0ee5ad4, type: 2}
+  onlyInstantiateSelectedForkBranch: 1
+  hubSceneName: Hub
+  bossArenaSceneOverride: 
+  isVerticalSliceBaseline: 1

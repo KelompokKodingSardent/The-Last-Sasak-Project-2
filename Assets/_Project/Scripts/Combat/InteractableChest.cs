@@ -1,12 +1,16 @@
 using System.Collections;
+using TheLastSasak.Data;
+using TheLastSasak.Systems.Progression;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Serialization;
 
 namespace TheLastSasak.Combat
 {
     /// <summary>
     /// Root-side chest interactable. Visual lid opens procedurally; logic stays on Root.
     /// Compatible with PlayerInteract via base Interactable.
+    /// Drop resolution routes through <see cref="LootEconomyManager"/> (T-94).
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class InteractableChest : Interactable
@@ -15,7 +19,14 @@ namespace TheLastSasak.Combat
         [SerializeField] private string playerTag = "Player";
         [SerializeField] private float openAngle = -110f;
         [SerializeField] private float openDuration = 0.35f;
+
+        [FormerlySerializedAs("dropTableId")]
         [SerializeField] private string dropTableId;
+
+        [Header("T-94 Drop Table")]
+        [SerializeField] private DropTableSO dropTable;
+        [SerializeField] private bool resolveLootOnOpen = true;
+
         [SerializeField] private UnityEvent onOpened;
 
         private bool _playerInRange;
@@ -72,6 +83,22 @@ namespace TheLastSasak.Combat
                 return;
 
             _opened = true;
+
+            if (resolveLootOnOpen)
+            {
+                LootEconomyManager loot = LootEconomyManager.Instance != null
+                    ? LootEconomyManager.Instance
+                    : Object.FindFirstObjectByType<LootEconomyManager>();
+
+                if (loot != null)
+                {
+                    if (dropTable != null)
+                        loot.ResolveAndApplyDropTable(dropTable, transform.position, StampAcquireSource.Chest);
+                    else
+                        loot.TryOpenChest(this);
+                }
+            }
+
             onOpened?.Invoke();
             if (lidVisual != null)
                 StartCoroutine(OpenLidRoutine());
@@ -83,7 +110,19 @@ namespace TheLastSasak.Combat
                 Open();
         }
 
-        public string DropTableId => dropTableId;
+        public void BindDropTable(DropTableSO table)
+        {
+            dropTable = table;
+            if (table != null && !string.IsNullOrWhiteSpace(table.id))
+                dropTableId = table.id;
+        }
+
+        public string DropTableId =>
+            dropTable != null && !string.IsNullOrWhiteSpace(dropTable.id)
+                ? dropTable.id
+                : dropTableId;
+
+        public DropTableSO ResolvedDropTable => dropTable;
         public bool IsOpened => _opened;
 
         private IEnumerator OpenLidRoutine()

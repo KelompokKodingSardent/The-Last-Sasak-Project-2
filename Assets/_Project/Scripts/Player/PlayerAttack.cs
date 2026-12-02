@@ -1,23 +1,22 @@
+using System;
 using UnityEngine;
 
+/// <summary>
+/// LEGACY stub — T-52. Attack input and timeline are owned by <see cref="PlayerCombatController"/>.
+/// Prefab script GUID preserved; component may be removed after T-120 prefab pass.
+/// </summary>
+[Obsolete("T-52: PlayerAttack is retired. Use PlayerCombatController.")]
 public class PlayerAttack : MonoBehaviour
 {
-    AttackController attack;
-
     void Awake()
     {
-        attack = GetComponent<AttackController>();
-    }
-
-    void Update()
-    {
-        if (attack != null)
-            return;
-
-        if (UnityEngine.InputSystem.Mouse.current != null &&
-            UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame)
+        if (GetComponent<PlayerCombatController>() == null && GetComponent<AttackController>() == null)
         {
-            Debug.Log("PlayerAttack legacy: tambahkan AttackController untuk combat baru.");
+            Debug.LogWarning(
+                $"[{nameof(PlayerAttack)}] on '{name}' has no PlayerCombatController. Add it on Player Root.",
+                this);
         }
+
+        enabled = false;
     }
 }

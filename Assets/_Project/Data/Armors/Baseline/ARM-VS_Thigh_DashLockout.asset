@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5dd5181ea344a76428bc87964722af6d, type: 3}
+  m_Name: ARM-VS_Thigh_DashLockout
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.ArmorDefinitionSO
+  itemId: arm.vs.thigh.dash
+  displayName: "Ikat Paha Sasak \u2014 Swift Recovery"
+  description: "Baseline Thigh Main Affix: Dash Lockout \u221215% (Re-make \xA714.2).
+    Hub-only equip."
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers:
+  - statType: 9
+    operation: 1
+    value: -0.15
+    sourceId: 
+  englishName: "Sasak Thigh \u2014 Dash Lockout Reduction"
+  culturalOrigin: Lombok / Vertical Slice
+  rarity: 2
+  source: Hub armor rack (pre-run)
+  unlockLevel: 1
+  modHP: 0
+  modSTR: 0
+  modDEF: 0
+  modSPD: 0
+  modRange: 0
+  modAttackSpeed: 0
+  bonusCDR: 0
+  drawback: 
+  specialSkill: 
+  skillCap: 
+  synergyArtifactIds: []
+  loreId: L-ARM-VS-Thigh
+  flavorText: "Baseline Thigh Main Affix: Dash Lockout \u221215% (Re-make \xA714.2).
+    Hub-only equip."
+  armorMaterial: {fileID: 0}
+  armorVisualId: Armor_Thigh_VS
+  armorDescription: "Baseline Thigh Main Affix: Dash Lockout \u221215% (Re-make \xA714.2).
+    Hub-only equip."
+  armorSlot: 3
+  mainAffixCategory: 3
+  mainAffixValue: -0.15
+  isVerticalSliceBaseline: 1
+  hubOnlyEquipOwnership: 1
+  deferredBeyondVerticalSlice: 0

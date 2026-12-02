@@ -1,19 +1,36 @@
 using System.Collections.Generic;
 using System.Reflection;
+using TheLastSasak.Data;
+using TheLastSasak.Enemy;
+using TheLastSasak.Enemy.Combat;
 using UnityEngine;
 
+/// <summary>
+/// Serialized runtime state machine for <see cref="EnemyBrain"/> (Remake §19.0–19.2 / §17.1–17.2).
+/// Ordinals 0–9 are frozen for prefab/scene safety; Spawn / HitReactionRecovery append only.
+/// Prefer Remake labels via <see cref="EnemyState"/> + <see cref="EnemyStateMapping"/>.
+/// </summary>
 public enum EnemyBrainState
 {
-    Idle,
-    Approach,
-    Positioning,
-    Telegraph,
-    Startup,
-    Execution,
-    Recovery,
-    Staggered,
-    Reposition,
-    Dead
+    /// <summary>Legacy dormant; treated as post-spawn idle when player not yet detected.</summary>
+    Idle = 0,
+    Approach = 1,
+    /// <summary>§19.0 CombatPositioning.</summary>
+    Positioning = 2,
+    Telegraph = 3,
+    /// <summary>§19.0 Windup.</summary>
+    Startup = 4,
+    /// <summary>§19.0 ActiveHitbox.</summary>
+    Execution = 5,
+    Recovery = 6,
+    Staggered = 7,
+    /// <summary>§19.0 Surround / Reposition (token denied or post-attack).</summary>
+    Reposition = 8,
+    Dead = 9,
+    /// <summary>§19.0 Spawn entry (appended — does not reorder legacy ordinals).</summary>
+    Spawn = 10,
+    /// <summary>§17.2 Ordinary HitReactionRecovery 0.45s (non-extending).</summary>
+    HitReactionRecovery = 11
 }
 
 [RequireComponent(typeof(EnemyMovement))]
@@ -21,6 +38,11 @@ public enum EnemyBrainState
 [RequireComponent(typeof(Health))]
 public class EnemyBrain : MonoBehaviour
 {
+    /// <summary>§19.2 Outer-ring decision interval (seconds). Movement/visuals stay per-frame.</summary>
+    public const float OuterRingDecisionIntervalSeconds = 0.10f;
+
+    /// <summary>§24.2 Spawn Grace — matches SpawnFairnessValidator (no tokens/projectiles/damage).</summary>
+    public const float SpawnSettleSeconds = TheLastSasak.World.Spawning.SpawnFairnessValidator.SpawnGraceDurationSeconds;
     [Header("Definisi Archetype (Wajib Di-assign)")]
     [SerializeField] private EnemyDefinitionSO definition;
 
@@ -28,7 +50,7 @@ public class EnemyBrain : MonoBehaviour
     [SerializeField] private List<EnemyModifierSO> initialModifiers = new List<EnemyModifierSO>();
 
     [Header("Debug State (Read-Only)")]
-    [SerializeField] private EnemyBrainState currentState = EnemyBrainState.Idle;
+    [SerializeField] private EnemyBrainState currentState = EnemyBrainState.Spawn;
     [SerializeField] private int currentStage = 1;
     [SerializeField] private int staggerBreakCount = 0;
     [SerializeField] private EnemyTacticalRole currentRoleDebug = EnemyTacticalRole.Hold;
@@ -36,10 +58,13 @@ public class EnemyBrain : MonoBehaviour
     [SerializeField] private string currentPatternDebug;
     [SerializeField] private bool isEmpoweredDebug;
     [SerializeField] private bool isGuardActiveDebug;
+    [SerializeField] private bool isOuterRingDebug;
+    [SerializeField] private EnemyState remakeStateDebug = EnemyState.Spawn;
 
     private EnemyMovement _movement;
     private EnemyAttackController _attackController;
     private Health _health;
+    private EnemyHealthPoise _healthPoise;
     private StaggerComponent _stagger;
     private Transform _playerTarget;
 
@@ -53,10 +78,12 @@ public class EnemyBrain : MonoBehaviour
     private float _stateTimer;
     private float _stateDuration;
     private float _decisionTimer;
+    private float _outerRingDecisionTimer;
     private float _sideDashCooldownTimer;
     private float _strafeSign = 1f;
     private float _strafeSwitchTimer;
     private bool _isSideDashReposition;
+    private bool _isSurroundReposition;
     private Vector3 _repositionDestination;
 
     // Phase 3: Controller Empower Buff State
@@ -91,9 +118,28 @@ public class EnemyBrain : MonoBehaviour
     private PropertyInfo _healthMaxProp;
 
     public EnemyBrainState CurrentState => currentState;
+    public EnemyState RemakeState => EnemyStateMapping.ToRemake(currentState);
     public int CurrentStage => currentStage;
     public bool IsEliteOrBoss => definition != null &&
         (definition.IsEliteOrBoss || definition.Archetype == EnemyArchetype.Elite || definition.Archetype == EnemyArchetype.Boss);
+
+    /// <summary>§19.0 Telegraph / Windup / ActiveHitbox commit window.</summary>
+    public bool IsInAttackPipeline => EnemyStateMapping.IsAttackPipeline(currentState);
+
+    /// <summary>True while ordinary HitReactionRecovery or elite/boss Staggered blocks decisions.</summary>
+    public bool IsInHitReactionOrStagger =>
+        currentState == EnemyBrainState.HitReactionRecovery || currentState == EnemyBrainState.Staggered;
+
+    /// <summary>§19.1 interrupt reason for cleanup + recovery/death transition.</summary>
+    public enum InterruptReason : byte
+    {
+        Parried = 0,
+        HitReaction = 1,
+        Stagger = 2,
+        Death = 3,
+        External = 4,
+        Reset = 5
+    }
 
     public float SpeedMultiplier => (_empowerTimer > 0f ? _empowerSpeedMultiplier : 1f) * _stageMoveSpeedMult * _modMoveSpeedMult;
     public float RepositionSpeedMultiplier => (_empowerTimer > 0f ? _empowerSpeedMultiplier : 1f) * _stageMoveSpeedMult * _modRepositionSpeedMult;
@@ -110,6 +156,7 @@ public class EnemyBrain : MonoBehaviour
         _movement = GetComponent<EnemyMovement>();
         _attackController = GetComponent<EnemyAttackController>();
         _health = GetComponent<Health>();
+        _healthPoise = GetComponent<EnemyHealthPoise>();
         _stagger = GetComponent<StaggerComponent>();
         _strafeSign = Random.value > 0.5f ? 1f : -1f;
 
@@ -121,7 +168,17 @@ public class EnemyBrain : MonoBehaviour
 
     private void OnEnable()
     {
-        _health.OnDied += HandleDied;
+        if (_health != null)
+            _health.OnDied += HandleDied;
+
+        if (_healthPoise != null)
+        {
+            _healthPoise.OnDied += HandleDied;
+            _healthPoise.OnHitReactionStarted += HandleOrdinaryHitReaction;
+            _healthPoise.OnPoiseBroken += HandlePoiseBroken;
+            _healthPoise.OnStunEnded += HandleStunEnded;
+        }
+
         _attackController.OnAttackParried += HandleParried;
 
         if (_stagger != null)
@@ -133,11 +190,24 @@ public class EnemyBrain : MonoBehaviour
 
     private void OnDisable()
     {
-        _health.OnDied -= HandleDied;
+        if (_health != null)
+            _health.OnDied -= HandleDied;
+
+        if (_healthPoise != null)
+        {
+            _healthPoise.OnDied -= HandleDied;
+            _healthPoise.OnHitReactionStarted -= HandleOrdinaryHitReaction;
+            _healthPoise.OnPoiseBroken -= HandlePoiseBroken;
+            _healthPoise.OnStunEnded -= HandleStunEnded;
+        }
+
         _attackController.OnAttackParried -= HandleParried;
 
         if (_stagger != null)
             _stagger.OnStaggered -= HandleStaggerBroken;
+
+        // §19.1 — release Attack Token immediately on disable / pool return.
+        ReleaseDirectorSlot();
 
         if (CombatDirector.Instance != null)
             CombatDirector.Instance.UnregisterEnemy(this);
@@ -150,10 +220,14 @@ public class EnemyBrain : MonoBehaviour
         ApplyDefinitionStats();
         InitializePatterns();
 
+        if (_healthPoise != null && definition != null)
+            _healthPoise.ConfigureFromDefinition(definition);
+
         if (CombatDirector.Instance != null)
             CombatDirector.Instance.RegisterEnemy(this);
 
-        ChangeState(EnemyBrainState.Idle);
+        // §19.0 Spawn → Approach
+        ChangeState(EnemyBrainState.Spawn);
     }
 
     public void Bind(EnemyDefinitionSO newDefinition)
@@ -165,13 +239,18 @@ public class EnemyBrain : MonoBehaviour
         RebuildModifierCache();
         ApplyDefinitionStats();
         InitializePatterns();
+
+        if (_healthPoise == null)
+            _healthPoise = GetComponent<EnemyHealthPoise>();
+        _healthPoise?.ConfigureFromDefinition(definition);
+
         ResetBrain();
 
         var bossPhase = GetComponent<BossPhaseController>();
         bossPhase?.Bind(definition);
 
-        var archetype = GetComponent<EnemyArchetypeBehaviour>();
         // Archetype reads Definition from brain; no bind API required.
+        _ = GetComponent<EnemyArchetypeBehaviour>();
     }
 
     /// <summary>External stun used by charger wall collision and hazard scripts.</summary>
@@ -183,7 +262,98 @@ public class EnemyBrain : MonoBehaviour
         if (_stagger != null && duration > 0.01f)
             _stagger.Add(MaxStaggerSafe(), true);
 
-        ChangeState(EnemyBrainState.Staggered);
+        PerformInterruptCleanup(InterruptReason.External);
+    }
+
+    /// <summary>
+    /// Sync stage multipliers from <see cref="BossPhaseController"/> after a §11.4 phase gate completes (T-77).
+    /// Does not re-run HP threshold evaluation — the phase controller owns the gate.
+    /// </summary>
+    public void SyncBossPhaseFromController(int phase, BossStageConfig cfg)
+    {
+        if (cfg == null)
+            return;
+
+        currentStage = Mathf.Max(1, phase);
+        _stageMoveSpeedMult = cfg.moveSpeedMultiplier;
+        _stageCooldownMult = cfg.cooldownMultiplier;
+        _stageDecisionMult = cfg.decisionDelayMultiplier;
+        _stageDamageMult = cfg.damageMultiplier;
+    }
+
+    /// <summary>True when remake BossPatternSO executors own the attack pipeline (T-77).</summary>
+    public bool IsBossPatternPipelineSuppressed
+    {
+        get
+        {
+            BossPhaseController phase = GetComponent<BossPhaseController>();
+            return phase != null && phase.SuppressOrdinaryAttackPipeline;
+        }
+    }
+
+    /// <summary>
+    /// §19.1 Interrupt Cleanup [LOCK] — when dying or interrupted during Telegraph / Windup / ActiveHitbox:
+    /// (1) disable Active Hitbox, (2) release Attack Token, (3) clear pending attack,
+    /// (4) prevent duplicate damage, (5) transition to recovery or death.
+    /// Released projectiles keep their trajectory (§19.1).
+    /// </summary>
+    public void PerformInterruptCleanup(InterruptReason reason)
+    {
+        bool wasAttackPipeline = IsInAttackPipeline ||
+                                 currentState == EnemyBrainState.Recovery ||
+                                 (_attackController != null && _attackController.HasPendingAttack);
+
+        // Steps 1, 3, 4 — hitbox off, pending cleared, duplicate-hit registry wiped.
+        _attackController?.ExecuteInterruptCleanup();
+        _movement?.CancelLunge();
+
+        // Step 2 — Attack Token release via sole owner (T-38).
+        ReleaseDirectorSlot();
+
+        _selectedPattern = null;
+        _currentSwingIndex = 0;
+        currentPatternDebug = null;
+
+        // Step 5 — correct recovery / death transition.
+        switch (reason)
+        {
+            case InterruptReason.Death:
+                if (currentState != EnemyBrainState.Dead)
+                    ChangeState(EnemyBrainState.Dead);
+                break;
+
+            case InterruptReason.Stagger:
+            case InterruptReason.External:
+                if (currentState != EnemyBrainState.Dead)
+                    ChangeState(EnemyBrainState.Staggered);
+                break;
+
+            case InterruptReason.HitReaction:
+                if (currentState != EnemyBrainState.Dead && currentState != EnemyBrainState.HitReactionRecovery)
+                    ChangeState(EnemyBrainState.HitReactionRecovery);
+                break;
+
+            case InterruptReason.Parried:
+                if (currentState == EnemyBrainState.Dead || currentState == EnemyBrainState.Staggered)
+                    break;
+                currentState = EnemyBrainState.Recovery;
+                _stateTimer = 0f;
+                _stateDuration = 0.75f;
+                break;
+
+            case InterruptReason.Reset:
+                // Caller (ResetBrain) owns the next state transition.
+                break;
+
+            default:
+                if (wasAttackPipeline && currentState != EnemyBrainState.Dead)
+                {
+                    currentState = EnemyBrainState.Recovery;
+                    _stateTimer = 0f;
+                    _stateDuration = 0.45f;
+                }
+                break;
+        }
     }
 
     private float MaxStaggerSafe()
@@ -289,32 +459,39 @@ public class EnemyBrain : MonoBehaviour
 
     private void ApplyDefinitionStats()
     {
-        if (definition == null || _stagger == null) return;
-        _stagger.StaggerResistance = Mathf.Clamp(definition.BaseStaggerResistance + _modBonusStaggerRes, 0f, 0.85f);
-        _stagger.MaxStagger = _initialMaxStagger * (1f + staggerBreakCount * definition.StaggerGrowthPerBreak);
+        if (definition == null) return;
+
+        if (_stagger != null)
+        {
+            _stagger.StaggerResistance = Mathf.Clamp(definition.BaseStaggerResistance + _modBonusStaggerRes, 0f, 0.85f);
+            _stagger.MaxStagger = _initialMaxStagger * (1f + staggerBreakCount * definition.StaggerGrowthPerBreak);
+        }
     }
 
     public void ResetBrain()
     {
-        if (currentState == EnemyBrainState.Staggered)
+        // Elite/Boss stun owns Staggered until OnStunEnded; do not yank out mid-stun.
+        if (currentState == EnemyBrainState.Staggered && _healthPoise != null && _healthPoise.IsStunned)
             return;
 
-        _attackController?.AbortAttack();
-        _movement?.CancelLunge();
-        _movement?.Stop();
-        ReleaseDirectorSlot();
+        if (currentState == EnemyBrainState.Dead && _healthPoise != null && _healthPoise.IsDead)
+            return;
 
-        _selectedPattern = null;
-        _currentSwingIndex = 0;
+        PerformInterruptCleanup(InterruptReason.Reset);
+        _movement?.Stop();
+
         _sideDashCooldownTimer = 0f;
         _isSideDashReposition = false;
+        _isSurroundReposition = false;
+        _outerRingDecisionTimer = 0f;
         _empowerTimer = 0f;
         _empowerSpeedMultiplier = 1f;
         _empowerDamageMultiplier = 1f;
 
         if (_stagger != null)
         {
-            _stagger.ResetStagger();
+            if (currentState != EnemyBrainState.Staggered)
+                _stagger.ResetStagger();
             _stagger.IsGuardActive = false;
         }
 
@@ -322,7 +499,8 @@ public class EnemyBrain : MonoBehaviour
         foreach (var k in keys)
             _patternCooldowns[k] = 0f;
 
-        ChangeState(EnemyBrainState.Idle);
+        // Pool / Bind respawn re-enters §19.0 Spawn.
+        ChangeState(EnemyBrainState.Spawn);
     }
 
     private void InitializePatterns()
@@ -428,53 +606,37 @@ public class EnemyBrain : MonoBehaviour
             });
             _runtimeFallbackPatterns.Add(retreat);
         }
-        else if (definition.Archetype == EnemyArchetype.Bulwark)
+        else if (definition.Archetype == EnemyArchetype.Bulwark
+                 || definition.RemakeRosterArchetype == EnemyRosterArchetype.EliteTank)
         {
-            EnemyAttackPatternSO bash = ScriptableObject.CreateInstance<EnemyAttackPatternSO>();
-            bash.patternName = "Shield Bash (Runtime)";
-            bash.selectionWeight = 55;
-            bash.cooldown = 1.8f;
-            bash.minTriggerRange = 0.2f;
-            bash.maxTriggerRange = 2.6f;
-            bash.canBeParried = true;
-            bash.parryStaggerBonus = 45f;
-            bash.baseDamage = definition.AttackDamage * 0.85f;
-            bash.swings.Add(new AttackSwingStep
+            // §20.4 Rust Bear claw cone fallback when authored ATK-VS_RustBear_Claw_Cone is missing.
+            EnemyAttackPatternSO claw = ScriptableObject.CreateInstance<EnemyAttackPatternSO>();
+            claw.patternName = "Rust Bear Claw Cone (Runtime)";
+            claw.selectionWeight = 100;
+            claw.cooldown = CombatTaxonomy.RustBearClawPatternCooldownSeconds;
+            claw.minTriggerRange = 0.4f;
+            claw.maxTriggerRange = CombatTaxonomy.RustBearClawRangeMeters + 0.4f;
+            claw.canBeParried = true;
+            claw.parryStaggerBonus = 35f;
+            claw.baseDamage = definition.AttackDamage > 0f
+                ? definition.AttackDamage
+                : CombatTaxonomy.RustBearDamage;
+            claw.swings.Add(new AttackSwingStep
             {
                 deliveryType = AttackDeliveryType.Melee,
-                telegraphDuration = 0.50f,
-                startupDuration = 0.12f,
-                executionDuration = 0.12f,
-                recoveryDuration = 0.65f,
+                telegraphDuration = CombatTaxonomy.RustBearClawTelegraphSeconds,
+                startupDuration = 0.08f,
+                executionDuration = CombatTaxonomy.RustBearClawActiveSeconds,
+                recoveryDuration = CombatTaxonomy.RustBearClawRecoverySeconds,
                 telegraphShape = TelegraphShape.Cone,
-                range = 2.4f,
-                angle = 105f,
-                staggerDamage = 25f,
-                lungeDistance = 0.5f,
-                lungeDuration = 0.12f
+                range = CombatTaxonomy.RustBearClawRangeMeters,
+                angle = CombatTaxonomy.RustBearClawAngleDegrees,
+                width = 1.6f,
+                staggerDamage = 22f,
+                lungeDistance = 0.45f,
+                lungeDuration = 0.10f
             });
-            _runtimeFallbackPatterns.Add(bash);
-
-            EnemyAttackPatternSO slam = ScriptableObject.CreateInstance<EnemyAttackPatternSO>();
-            slam.patternName = "Ground Slam (Runtime)";
-            slam.selectionWeight = 45;
-            slam.cooldown = 3.2f;
-            slam.minTriggerRange = 0.2f;
-            slam.maxTriggerRange = 3.2f;
-            slam.canBeParried = false;
-            slam.baseDamage = definition.AttackDamage * 1.25f;
-            slam.swings.Add(new AttackSwingStep
-            {
-                deliveryType = AttackDeliveryType.Melee,
-                telegraphDuration = 0.80f,
-                startupDuration = 0.15f,
-                executionDuration = 0.15f,
-                recoveryDuration = 0.90f,
-                telegraphShape = TelegraphShape.Circle,
-                range = 3.1f,
-                staggerDamage = 35f
-            });
-            _runtimeFallbackPatterns.Add(slam);
+            _runtimeFallbackPatterns.Add(claw);
         }
         else if (definition.Archetype == EnemyArchetype.Elite || definition.Archetype == EnemyArchetype.Boss)
         {
@@ -653,12 +815,18 @@ public class EnemyBrain : MonoBehaviour
 
         float dt = Time.deltaTime;
         TickCooldowns(dt);
-        EvaluateBossStageTransitions();
+        // §11.4 / T-77 — remake boss phase gate is owned exclusively by BossPhaseController.
+        if (!IsBossPatternPipelineSuppressed)
+            EvaluateBossStageTransitions();
         UpdateGuardState();
         UpdateDebugInfo();
 
+        // §19.2 — movement/visual interpolation stays per-frame; decisions may throttle.
         switch (currentState)
         {
+            case EnemyBrainState.Spawn:
+                UpdateSpawn(dt);
+                break;
             case EnemyBrainState.Idle:
                 UpdateIdle();
                 break;
@@ -666,9 +834,20 @@ public class EnemyBrain : MonoBehaviour
                 UpdateApproach(dt);
                 break;
             case EnemyBrainState.Positioning:
+                if (IsBossPatternPipelineSuppressed)
+                {
+                    // Remake boss patterns are driven by BossPhaseController (T-77).
+                    UpdateApproach(dt);
+                    break;
+                }
                 UpdatePositioning(dt);
                 break;
             case EnemyBrainState.Telegraph:
+                if (IsBossPatternPipelineSuppressed)
+                {
+                    PerformInterruptCleanup(InterruptReason.External);
+                    break;
+                }
                 UpdateTelegraph(dt);
                 break;
             case EnemyBrainState.Startup:
@@ -683,6 +862,9 @@ public class EnemyBrain : MonoBehaviour
             case EnemyBrainState.Staggered:
                 UpdateStaggered(dt);
                 break;
+            case EnemyBrainState.HitReactionRecovery:
+                UpdateHitReactionRecovery(dt);
+                break;
             case EnemyBrainState.Reposition:
                 UpdateReposition(dt);
                 break;
@@ -691,7 +873,10 @@ public class EnemyBrain : MonoBehaviour
 
     private void EvaluateBossStageTransitions()
     {
-        if (!IsEliteOrBoss || currentState == EnemyBrainState.Dead || currentState == EnemyBrainState.Staggered)
+        if (!IsEliteOrBoss ||
+            currentState == EnemyBrainState.Dead ||
+            currentState == EnemyBrainState.Staggered ||
+            currentState == EnemyBrainState.HitReactionRecovery)
             return;
 
         float hpRatio = GetNormalizedHealth();
@@ -787,6 +972,7 @@ public class EnemyBrain : MonoBehaviour
         }
 
         bool canGuard = currentState == EnemyBrainState.Idle ||
+                        currentState == EnemyBrainState.Spawn ||
                         currentState == EnemyBrainState.Approach ||
                         currentState == EnemyBrainState.Positioning;
 
@@ -797,12 +983,28 @@ public class EnemyBrain : MonoBehaviour
     {
         isEmpoweredDebug = _empowerTimer > 0f;
         isGuardActiveDebug = _stagger != null && _stagger.IsGuardActive;
+        isOuterRingDebug = IsOuterRing();
+        remakeStateDebug = RemakeState;
 
         if (CombatDirector.Instance != null)
         {
             currentRoleDebug = CombatDirector.Instance.GetAssignedRole(this);
             currentSectorDebug = CombatDirector.Instance.GetAssignedSector(this);
         }
+    }
+
+    /// <summary>
+    /// Outer-ring = beyond combat band. Decisions throttle to <see cref="OuterRingDecisionIntervalSeconds"/>.
+    /// </summary>
+    public bool IsOuterRing()
+    {
+        if (definition == null || _playerTarget == null)
+            return true;
+
+        float combatBand = Mathf.Max(definition.IdealCombatDistance, definition.AttackRange)
+                           + definition.SpacingTolerance
+                           + 0.75f;
+        return DistanceToPlayer() > combatBand;
     }
 
     private float DistanceToPlayer()
@@ -861,13 +1063,40 @@ public class EnemyBrain : MonoBehaviour
 
     private void ApplySpacing(float dt)
     {
-        if (CombatDirector.Instance == null) return;
-        _movement.ApplyNeighborSeparation(
-            CombatDirector.Instance.ActiveEnemies,
-            definition.SeparationRadius,
-            definition.SeparationStrength,
-            dt
-        );
+        if (_movement == null || definition == null)
+            return;
+
+        // T-78 — CrowdSeparationSteering owns ordinary soft-push when present (LateUpdate).
+        var crowd = GetComponent<TheLastSasak.Enemy.AI.CrowdSeparationSteering>();
+        if (crowd != null && crowd.isActiveAndEnabled)
+            return;
+
+        IReadOnlyList<EnemyBrain> neighbors = CombatDirector.Instance != null
+            ? CombatDirector.Instance.ActiveEnemies
+            : null;
+
+        // §2.3 / T-63 fallback — soft crowd + player separation; never body-contact damage.
+        if (_playerTarget != null)
+        {
+            _movement.ApplySoftCrowdSeparation(
+                neighbors,
+                definition.SeparationRadius,
+                definition.SeparationStrength,
+                _playerTarget.position,
+                EnemyMovement.RemakePlayerSoftSeparationRadiusMeters,
+                EnemyMovement.RemakePlayerSoftSeparationStrength,
+                dt);
+            return;
+        }
+
+        if (neighbors != null)
+        {
+            _movement.ApplyNeighborSeparation(
+                neighbors,
+                definition.SeparationRadius,
+                definition.SeparationStrength,
+                dt);
+        }
     }
 
     private void ChangeState(EnemyBrainState nextState)
@@ -878,8 +1107,19 @@ public class EnemyBrain : MonoBehaviour
 
         switch (nextState)
         {
+            case EnemyBrainState.Spawn:
+                _movement?.Stop();
+                _stateDuration = SpawnSettleSeconds;
+                _outerRingDecisionTimer = 0f;
+                TheLastSasak.World.Spawning.SpawnFairnessValidator.BeginSpawnLifecycle(gameObject);
+                break;
+
             case EnemyBrainState.Idle:
-                _movement.Stop();
+                _movement?.Stop();
+                break;
+
+            case EnemyBrainState.Approach:
+                _outerRingDecisionTimer = 0f;
                 break;
 
             case EnemyBrainState.Positioning:
@@ -898,57 +1138,95 @@ public class EnemyBrain : MonoBehaviour
                 break;
             }
 
-            case EnemyBrainState.Startup:
+            case EnemyBrainState.Startup: // §19.0 Windup
             {
                 AttackSwingStep step = _selectedPattern.swings[_currentSwingIndex];
                 _stateDuration = step.startupDuration;
-                if (step.lockRotationOnStartup)
+                if (step.lockRotationOnStartup && _playerTarget != null)
                     _movement.FacePositionImmediate(_playerTarget.position);
 
-                _attackController.BeginStartup();
+                _attackController.BeginWindup();
                 _movement.PerformLunge(transform.forward, step.lungeDistance, step.lungeDuration);
                 break;
             }
 
-            case EnemyBrainState.Execution:
+            case EnemyBrainState.Execution: // §19.0 ActiveHitbox
             {
                 AttackSwingStep step = _selectedPattern.swings[_currentSwingIndex];
                 _stateDuration = step.executionDuration;
-                _attackController.BeginExecution();
+                _attackController.BeginActiveHitbox();
                 break;
             }
 
             case EnemyBrainState.Recovery:
             {
-                AttackSwingStep step = _selectedPattern.swings[_currentSwingIndex];
-                _stateDuration = step.recoveryDuration;
-                _attackController.EndExecution();
+                AttackSwingStep step = _selectedPattern != null && _selectedPattern.swings != null
+                    && _currentSwingIndex < _selectedPattern.swings.Count
+                    ? _selectedPattern.swings[_currentSwingIndex]
+                    : null;
+                _stateDuration = step != null ? step.recoveryDuration : 0.45f;
+                _attackController.EndActiveHitbox();
                 break;
             }
 
             case EnemyBrainState.Staggered:
-                _attackController.AbortAttack();
+                // Cleanup may already have run via PerformInterruptCleanup; keep idempotent.
+                _attackController.ExecuteInterruptCleanup();
                 _movement.CancelLunge();
                 _movement.Stop();
                 ReleaseDirectorSlot();
-                _stateDuration = definition.StaggerPunishDuration;
+                _selectedPattern = null;
+                _stateDuration = definition != null ? definition.StaggerPunishDuration : 2f;
+                break;
+
+            case EnemyBrainState.HitReactionRecovery:
+                _attackController.ExecuteInterruptCleanup();
+                _movement.CancelLunge();
+                _movement.Stop();
+                ReleaseDirectorSlot();
+                _selectedPattern = null;
+                _stateDuration = EnemyHealthPoise.RemakeOrdinaryHitReactionRecoverySeconds;
                 break;
 
             case EnemyBrainState.Reposition:
                 ReleaseDirectorSlot();
-                float dist = _selectedPattern != null ? _selectedPattern.repositionDistance : 2.0f;
-                _repositionDestination = _movement.GetRepositionPoint(_playerTarget.position, dist);
-                _stateDuration = 0.85f;
-                _movement.MoveTo(_repositionDestination, definition.RepositionSpeed * RepositionSpeedMultiplier);
+                if (_isSurroundReposition && _playerTarget != null)
+                {
+                    float desiredDist = definition != null
+                        ? Mathf.Max(definition.IdealCombatDistance, definition.AttackRange)
+                        : 2f;
+                    _repositionDestination = _movement.GetSurroundPoint(
+                        _playerTarget.position,
+                        desiredDist,
+                        _strafeSign);
+                    _stateDuration = 0.70f;
+                    _movement.MoveTo(
+                        _repositionDestination,
+                        (definition != null ? definition.StrafeSpeed : 2.2f) * RepositionSpeedMultiplier);
+                }
+                else
+                {
+                    float dist = _selectedPattern != null ? _selectedPattern.repositionDistance : 2.0f;
+                    _repositionDestination = _playerTarget != null
+                        ? _movement.GetRepositionPoint(_playerTarget.position, dist)
+                        : transform.position;
+                    _stateDuration = 0.85f;
+                    _movement.MoveTo(
+                        _repositionDestination,
+                        (definition != null ? definition.RepositionSpeed : 3.6f) * RepositionSpeedMultiplier);
+                }
                 break;
 
             case EnemyBrainState.Dead:
-                _attackController.AbortAttack();
+                _attackController.ExecuteInterruptCleanup();
                 _movement.CancelLunge();
                 _movement.Stop();
                 ReleaseDirectorSlot();
+                _selectedPattern = null;
                 break;
         }
+
+        _isSurroundReposition = false;
     }
 
     private void TriggerSideDashReposition()
@@ -957,6 +1235,7 @@ public class EnemyBrain : MonoBehaviour
         currentState = EnemyBrainState.Reposition;
         _stateTimer = 0f;
         _isSideDashReposition = true;
+        _isSurroundReposition = false;
         _sideDashCooldownTimer = definition.SideDashCooldown;
         _strafeSign = -_strafeSign;
 
@@ -975,22 +1254,58 @@ public class EnemyBrain : MonoBehaviour
         _movement.PerformLunge(dashVec, dashVec.magnitude, definition.SideDashDuration);
     }
 
+    /// <summary>§19.0 token denied → Surround / Reposition (orbit lateral, keep combat pressure).</summary>
+    private void TriggerSurroundReposition()
+    {
+        _isSurroundReposition = true;
+        _strafeSign = -_strafeSign;
+        ChangeState(EnemyBrainState.Reposition);
+    }
+
+    private void UpdateSpawn(float dt)
+    {
+        _stateTimer += dt;
+        if (_stateTimer < _stateDuration)
+            return;
+
+        if (_playerTarget == null)
+        {
+            FindPlayer();
+            if (_playerTarget == null)
+            {
+                ChangeState(EnemyBrainState.Idle);
+                return;
+            }
+        }
+
+        ChangeState(EnemyBrainState.Approach);
+    }
+
     private void UpdateIdle()
     {
-        if (DistanceToPlayer() <= definition.DetectRange)
+        if (_playerTarget != null && DistanceToPlayer() <= definition.DetectRange)
             ChangeState(EnemyBrainState.Approach);
     }
 
     private void UpdateApproach(float dt)
     {
         float dist = DistanceToPlayer();
+        // Per-frame locomotion / facing (§19.2).
         _movement.FacePosition(_playerTarget.position, definition.RotationSpeed);
         ApplySpacing(dt);
 
-        if (IsRangedArchetype() && definition.MinSafeDistance > 0f && dist <= definition.MinSafeDistance)
+        bool outer = IsOuterRing();
+        bool runDecision = true;
+        if (outer)
         {
-            ChangeState(EnemyBrainState.Positioning);
-            return;
+            _outerRingDecisionTimer -= dt;
+            runDecision = _outerRingDecisionTimer <= 0f;
+            if (runDecision)
+                _outerRingDecisionTimer = OuterRingDecisionIntervalSeconds;
+        }
+        else
+        {
+            _outerRingDecisionTimer = 0f;
         }
 
         float desiredDist = Mathf.Max(definition.IdealCombatDistance, definition.AttackRange);
@@ -998,15 +1313,21 @@ public class EnemyBrain : MonoBehaviour
             ? CombatDirector.Instance.GetTacticalMoveTarget(this, _playerTarget, desiredDist)
             : _playerTarget.position;
 
-        float distToSlot = Vector3.Distance(transform.position, tacticalTarget);
+        // Always keep NavMesh pathing live so throttled decisions do not hitch movement.
+        _movement.MoveTo(tacticalTarget, definition.MoveSpeed * SpeedMultiplier);
 
-        if (dist <= desiredDist + definition.SpacingTolerance && distToSlot <= 0.95f)
+        if (!runDecision)
+            return;
+
+        if (IsRangedArchetype() && definition.MinSafeDistance > 0f && dist <= definition.MinSafeDistance)
         {
             ChangeState(EnemyBrainState.Positioning);
             return;
         }
 
-        _movement.MoveTo(tacticalTarget, definition.MoveSpeed * SpeedMultiplier);
+        float distToSlot = Vector3.Distance(transform.position, tacticalTarget);
+        if (dist <= desiredDist + definition.SpacingTolerance && distToSlot <= 0.95f)
+            ChangeState(EnemyBrainState.Positioning);
     }
 
     private void UpdatePositioning(float dt)
@@ -1039,7 +1360,7 @@ public class EnemyBrain : MonoBehaviour
         if (IsRangedArchetype() && definition.MinSafeDistance > 0f && dist < definition.MinSafeDistance)
         {
             EnemyAttackPatternSO closePattern = SelectAvailablePattern(dist);
-            if (closePattern != null && (CombatDirector.Instance == null || CombatDirector.Instance.TryRequestAttackSlot(this)))
+            if (closePattern != null && AttackTokenDirector.TryRequest(this))
             {
                 CommitPattern(closePattern);
                 return;
@@ -1084,15 +1405,18 @@ public class EnemyBrain : MonoBehaviour
             return;
         }
 
-        if (CombatDirector.Instance != null && !CombatDirector.Instance.TryRequestAttackSlot(this))
+        // §19.0 RequestToken step (transient inside CombatPositioning).
+        if (!AttackTokenDirector.TryRequest(this))
         {
-            if (IsFlankerArchetype() && CombatDirector.Instance.TryPickAlternativeFlankSector(this, _playerTarget))
+            if (IsFlankerArchetype() && CombatDirector.Instance != null &&
+                CombatDirector.Instance.TryPickAlternativeFlankSector(this, _playerTarget))
             {
                 ChangeState(EnemyBrainState.Approach);
                 return;
             }
 
-            _decisionTimer = 0.22f;
+            // Denied token → Surround / Reposition (§19.0)
+            TriggerSurroundReposition();
             return;
         }
 
@@ -1127,14 +1451,14 @@ public class EnemyBrain : MonoBehaviour
             ChangeState(EnemyBrainState.Startup);
     }
 
-    private void UpdateStartup(float dt)
+    private void UpdateStartup(float dt) // Windup
     {
         _stateTimer += dt;
         if (_stateTimer >= _stateDuration)
             ChangeState(EnemyBrainState.Execution);
     }
 
-    private void UpdateExecution(float dt)
+    private void UpdateExecution(float dt) // ActiveHitbox
     {
         _stateTimer += dt;
         if (_stateTimer >= _stateDuration)
@@ -1184,22 +1508,38 @@ public class EnemyBrain : MonoBehaviour
 
     private void UpdateStaggered(float dt)
     {
+        // Elite/Boss stun duration is owned by EnemyHealthPoise; wait for OnStunEnded when stunned.
+        if (_healthPoise != null && _healthPoise.IsStunned)
+            return;
+
         _stateTimer += dt;
         if (_stateTimer >= _stateDuration)
         {
             if (_stagger != null)
             {
                 _stagger.ResetStagger();
-                ApplyDefinitionStats(); // Perbarui MaxStagger sesuai StaggerGrowthPerBreak
+                ApplyDefinitionStats();
             }
 
             ChangeState(EnemyBrainState.Approach);
         }
     }
 
+    private void UpdateHitReactionRecovery(float dt)
+    {
+        // §17.2 — timer owned by EnemyHealthPoise; subsequent hits do not extend.
+        if (_healthPoise != null && _healthPoise.IsInHitReactionRecovery)
+            return;
+
+        _stateTimer += dt;
+        if (_stateTimer >= _stateDuration)
+            ChangeState(EnemyBrainState.Approach);
+    }
+
     private void UpdateReposition(float dt)
     {
-        _movement.FacePosition(_playerTarget.position, definition.RotationSpeed);
+        if (_playerTarget != null)
+            _movement.FacePosition(_playerTarget.position, definition.RotationSpeed);
         if (!_isSideDashReposition)
             ApplySpacing(dt);
 
@@ -1277,38 +1617,87 @@ public class EnemyBrain : MonoBehaviour
     {
         if (currentState == EnemyBrainState.Dead) return;
 
-        if (_stagger != null)
+        if (_healthPoise != null && _healthPoise.Presentation == EnemyPoisePresentation.EliteBossPoise)
+        {
+            _healthPoise.ApplyPoiseDamage(staggerBonus, bypassStunLock: true);
+            if (currentState == EnemyBrainState.Staggered || _healthPoise.IsStunned)
+                return;
+        }
+        else if (_stagger != null)
         {
             _stagger.Add(staggerBonus, true);
             if (currentState == EnemyBrainState.Staggered)
                 return;
         }
 
-        _attackController.AbortAttack();
-        _movement.CancelLunge();
-        ReleaseDirectorSlot();
-        _selectedPattern = null;
-        _stateDuration = 0.75f;
-        currentState = EnemyBrainState.Recovery;
-        _stateTimer = 0f;
+        // §19.1 — interrupt Telegraph / Windup / ActiveHitbox on Perfect Parry.
+        PerformInterruptCleanup(InterruptReason.Parried);
+    }
+
+    private void HandleOrdinaryHitReaction()
+    {
+        if (currentState == EnemyBrainState.Dead)
+            return;
+
+        // §20.4 / §17.3 — Elite Tank resists ordinary hitstun while Poise > 0; Boss/Elite use Poise stun path.
+        if (_healthPoise != null && _healthPoise.ShouldResistOrdinaryHitstun)
+            return;
+        if (IsEliteOrBoss)
+            return;
+
+        // §17.2 — first valid hit starts HitReactionRecovery; later hits during recovery do not re-enter/extend.
+        if (currentState == EnemyBrainState.HitReactionRecovery)
+            return;
+
+        PerformInterruptCleanup(InterruptReason.HitReaction);
+    }
+
+    private void HandlePoiseBroken()
+    {
+        if (currentState == EnemyBrainState.Dead) return;
+        staggerBreakCount++;
+        PerformInterruptCleanup(InterruptReason.Stagger);
+    }
+
+    private void HandleStunEnded()
+    {
+        if (currentState == EnemyBrainState.Dead) return;
+        if (currentState != EnemyBrainState.Staggered) return;
+
+        if (_stagger != null)
+        {
+            _stagger.ResetStagger();
+            ApplyDefinitionStats();
+        }
+
+        ChangeState(EnemyBrainState.Approach);
     }
 
     private void HandleStaggerBroken()
     {
         if (currentState == EnemyBrainState.Dead) return;
+
+        // Prefer EnemyHealthPoise.OnPoiseBroken when present (avoids double transition).
+        if (_healthPoise != null && _healthPoise.Presentation == EnemyPoisePresentation.EliteBossPoise)
+            return;
+
         staggerBreakCount++;
-        ChangeState(EnemyBrainState.Staggered);
+        PerformInterruptCleanup(InterruptReason.Stagger);
     }
 
     private void HandleDied()
     {
-        ChangeState(EnemyBrainState.Dead);
+        if (currentState == EnemyBrainState.Dead)
+            return;
+
+        // §17.2 / §19.0 / §19.1 — dead enemies immediately leave all combat states.
+        PerformInterruptCleanup(InterruptReason.Death);
     }
 
     private void ReleaseDirectorSlot()
     {
-        if (CombatDirector.Instance != null)
-            CombatDirector.Instance.ReleaseAttackSlot(this);
+        // §19.1 interrupt cleanup — release Attack Token immediately via sole owner.
+        AttackTokenDirector.TryRelease(this);
     }
 
     private void CacheHealthReflection()
@@ -1325,6 +1714,9 @@ public class EnemyBrain : MonoBehaviour
 
     private float GetNormalizedHealth()
     {
+        if (_healthPoise != null && _healthPoise.MaxHealth > 0f)
+            return Mathf.Clamp01(_healthPoise.CurrentHealth / _healthPoise.MaxHealth);
+
         if (_health == null) return 1f;
 
         float cur = -1f;

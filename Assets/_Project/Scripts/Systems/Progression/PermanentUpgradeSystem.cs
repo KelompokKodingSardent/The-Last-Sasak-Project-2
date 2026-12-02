@@ -1,15 +1,24 @@
 using System.Collections.Generic;
 using System.Globalization;
-using UnityEngine;
 using TheLastSasak.Player.Stats;
+using TheLastSasak.Systems.Progression;
 using TheLastSasak.Systems.Save;
+using UnityEngine;
 
+/// <summary>
+/// Legacy permanent health-upgrade AdapterWrap → <see cref="LoomMetaManager"/> (T-96).
+/// Prefab/script GUID preserved. Purchases spend Benang Takdir (meta), not run Dinar.
+/// Full Alat Tenun Sukarara unlock tree lives on LoomMetaManager.
+/// </summary>
 public class PermanentUpgradeSystem : MonoBehaviour, ISaveableSystem
 {
     private const string HealthUpgradePrefix = "max_health_";
 
     public int HealthCost = 15;
     public float HealthBonus = 15f;
+
+    [Tooltip("When true, HealthCost is paid in Benang Takdir via LoomMetaManager.")]
+    [SerializeField] private bool spendBenangTakdir = true;
 
     private readonly List<float> _purchasedHealthBonuses = new List<float>();
     private float _accumulatedBonus;
@@ -29,15 +38,15 @@ public class PermanentUpgradeSystem : MonoBehaviour, ISaveableSystem
 
     private void OnDisable()
     {
-        if (SaveSystem.Instance != null)
-            SaveSystem.Instance.UnregisterSaveable(this);
+        if (SaveService.Instance != null)
+            SaveService.Instance.UnregisterSaveable(this);
     }
 
     private void TryRegisterSaveable()
     {
-        SaveSystem save = SaveSystem.Instance != null
-            ? SaveSystem.Instance
-            : FindFirstObjectByType<SaveSystem>();
+        SaveService save = SaveService.Instance != null
+            ? SaveService.Instance
+            : FindFirstObjectByType<SaveService>();
 
         if (save != null)
             save.RegisterSaveable(this);
@@ -95,17 +104,29 @@ public class PermanentUpgradeSystem : MonoBehaviour, ISaveableSystem
 
     public bool TryBuyHealth(Health playerHealth)
     {
-        if (playerHealth == null || CurrencyWallet.Instance == null || HealthBonus <= 0f)
+        if (playerHealth == null || HealthBonus <= 0f)
             return false;
 
-        if (!CurrencyWallet.Instance.Spend(HealthCost))
-            return false;
+        if (spendBenangTakdir)
+        {
+            LoomMetaManager loom = LoomMetaManager.Instance != null
+                ? LoomMetaManager.Instance
+                : FindFirstObjectByType<LoomMetaManager>();
+            if (loom == null || !loom.TrySpendBenang(HealthCost))
+                return false;
+        }
+        else
+        {
+            // Legacy fallback — should not be used once Loom is wired.
+            if (CurrencyWallet.Instance == null || !CurrencyWallet.Instance.Spend(HealthCost))
+                return false;
+        }
 
         _purchasedHealthBonuses.Add(HealthBonus);
         _accumulatedBonus += HealthBonus;
 
         ApplyBonusToPlayer(playerHealth);
-        SaveSystem.SaveNow();
+        SaveService.SaveNow();
         return true;
     }
 
@@ -116,9 +137,7 @@ public class PermanentUpgradeSystem : MonoBehaviour, ISaveableSystem
 
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player != null)
-        {
             ApplyBonusToPlayer(player.GetComponent<Health>());
-        }
     }
 
     private void ApplyBonusToPlayer(Health playerHealth)

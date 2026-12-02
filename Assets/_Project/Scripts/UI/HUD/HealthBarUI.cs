@@ -1,40 +1,92 @@
+using TheLastSasak.Player.Health;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
+/// <summary>
+/// Player / target HP bar (Re-make §37 / T-111). Prefers <see cref="PlayerHealthComponent"/>;
+/// legacy <see cref="Health"/> binding preserved for prefab cutover.
+/// </summary>
 public class HealthBarUI : MonoBehaviour
 {
-    public Health Target;
-    public Slider Slider;
-    public Text Label;
+    [FormerlySerializedAs("Target")]
+    [SerializeField] Health legacyTarget;
+    [SerializeField] PlayerHealthComponent playerHealth;
+    [FormerlySerializedAs("Slider")]
+    [SerializeField] Slider slider;
+    [FormerlySerializedAs("Label")]
+    [SerializeField] Text label;
+
+    // Legacy public fields preserved for existing prefab wiring.
+    public Health Target
+    {
+        get => legacyTarget;
+        set => Bind(value);
+    }
+
+    public Slider Slider
+    {
+        get => slider;
+        set => slider = value;
+    }
+
+    public Text Label
+    {
+        get => label;
+        set => label = value;
+    }
 
     public void Bind(Health health)
     {
-        if (Target != null)
-            Target.OnHealthChanged -= Handle;
+        Unbind();
+        legacyTarget = health;
+        playerHealth = health != null ? health.GetComponent<PlayerHealthComponent>() : null;
 
-        Target = health;
-        if (Target != null)
+        if (playerHealth != null)
         {
-            Target.OnHealthChanged += Handle;
-            Handle(Target.CurrentHealth, Target.MaxHealth);
+            playerHealth.OnHealthChanged += Handle;
+            Handle(playerHealth.CurrentHealth, playerHealth.MaxHealth);
+            return;
+        }
+
+        if (legacyTarget != null)
+        {
+            legacyTarget.OnHealthChanged += Handle;
+            Handle(legacyTarget.CurrentHealth, legacyTarget.MaxHealth);
         }
     }
 
-    void OnDisable()
+    public void Bind(PlayerHealthComponent health)
     {
-        if (Target != null)
-            Target.OnHealthChanged -= Handle;
+        Unbind();
+        playerHealth = health;
+        legacyTarget = health != null ? health.GetComponent<Health>() : null;
+        if (playerHealth == null)
+            return;
+
+        playerHealth.OnHealthChanged += Handle;
+        Handle(playerHealth.CurrentHealth, playerHealth.MaxHealth);
+    }
+
+    void OnDisable() => Unbind();
+
+    void Unbind()
+    {
+        if (playerHealth != null)
+            playerHealth.OnHealthChanged -= Handle;
+        if (legacyTarget != null)
+            legacyTarget.OnHealthChanged -= Handle;
     }
 
     void Handle(float current, float max)
     {
-        if (Slider != null)
+        if (slider != null)
         {
-            Slider.maxValue = max;
-            Slider.value = current;
+            slider.maxValue = Mathf.Max(0.01f, max);
+            slider.value = Mathf.Clamp(current, 0f, slider.maxValue);
         }
 
-        if (Label != null)
-            Label.text = $"{Mathf.CeilToInt(current)} / {Mathf.CeilToInt(max)}";
+        if (label != null)
+            label.text = $"{Mathf.CeilToInt(current)} / {Mathf.CeilToInt(max)}";
     }
 }

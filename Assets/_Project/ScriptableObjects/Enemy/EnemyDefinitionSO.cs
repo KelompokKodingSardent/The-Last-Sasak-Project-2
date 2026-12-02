@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TheLastSasak.Combat;
 using TheLastSasak.Data;
+using TheLastSasak.Enemy;
 using UnityEngine;
 
 public enum EnemyArchetype
@@ -173,6 +174,132 @@ public class EnemyDefinitionSO : ScriptableObject
     [Header("Phase 1-4 — Attack Patterns")]
     public List<EnemyAttackPatternSO> AttackPatterns = new List<EnemyAttackPatternSO>();
 
+    // -------------------------------------------------------------------------
+    // Remake §17.1 / §20 Level 1 roster (T-19)
+    // -------------------------------------------------------------------------
+
+    [Header("Remake Roster (§17.1 / §20)")]
+    [Tooltip("Vertical Slice roster archetype (Chaser / Charger / Ranged / Elite Tank / Boss).")]
+    [SerializeField] private EnemyRosterArchetype remakeRosterArchetype = EnemyRosterArchetype.Chaser;
+
+    [Tooltip("Elite/Boss Poise pool (Rust Bear = 120). Ordinary enemies may leave at 0.")]
+    [SerializeField] private float maxPoise;
+
+    [Tooltip("True for Vertical Slice Level 1 roster entries (§20).")]
+    [SerializeField] private bool isVerticalSliceLevel1Roster;
+
+    [Tooltip("True when this catalog enemy is deferred beyond Vertical Slice spawn tables.")]
+    [SerializeField] private bool deferredBeyondVerticalSlice;
+
+    [Tooltip("Remake role blurb (e.g. Fast close-range pressure).")]
+    [SerializeField] private string remakeRoleSummary = string.Empty;
+
+    [Tooltip("True when ordinary hitstun is resisted while Poise remains above zero (Rust Bear §20.4).")]
+    [SerializeField] private bool resistsOrdinaryHitstunWhilePoiseAboveZero;
+
+    public EnemyRosterArchetype RemakeRosterArchetype => remakeRosterArchetype;
+    public float MaxPoise => maxPoise;
+    public bool IsVerticalSliceLevel1Roster => isVerticalSliceLevel1Roster;
+    public bool DeferredBeyondVerticalSlice => deferredBeyondVerticalSlice;
+    public string RemakeRoleSummary => remakeRoleSummary;
+    public bool ResistsOrdinaryHitstunWhilePoiseAboveZero => resistsOrdinaryHitstunWhilePoiseAboveZero;
+
+    // -------------------------------------------------------------------------
+    // Remake §21 / §11.4 Boss pattern + health threshold gate (T-20)
+    // -------------------------------------------------------------------------
+
+    [Header("Remake Boss Patterns (§21 / §11.4)")]
+    [Tooltip("Authored remake BossPatternSO list (Patih Wanara Ground Slam / Triple Claw / Pillar Sweep).")]
+    [SerializeField] private List<BossPatternSO> remakeBossPatterns = new List<BossPatternSO>();
+
+    [Tooltip("§11.4 / §21.2 Phase 2 HP threshold as a fraction of Max HP (Wanara = 0.50).")]
+    [Range(0.05f, 0.95f)]
+    [SerializeField] private float remakePhase2HpThresholdNormalized =
+        CombatTaxonomy.PatihWanaraPhase2HpThresholdNormalized;
+
+    [Tooltip("§21.1 Baseline target encounter duration floor (seconds).")]
+    [SerializeField] private float remakeTargetDurationMinSeconds =
+        CombatTaxonomy.PatihWanaraTargetDurationMinSeconds;
+
+    [Tooltip("§21.1 Baseline target encounter duration ceiling (seconds).")]
+    [SerializeField] private float remakeTargetDurationMaxSeconds =
+        CombatTaxonomy.PatihWanaraTargetDurationMaxSeconds;
+
+    public IReadOnlyList<BossPatternSO> RemakeBossPatterns => remakeBossPatterns;
+    public float RemakePhase2HpThresholdNormalized => remakePhase2HpThresholdNormalized;
+    public float RemakeTargetDurationMinSeconds => remakeTargetDurationMinSeconds;
+    public float RemakeTargetDurationMaxSeconds => remakeTargetDurationMaxSeconds;
+
+    /// <summary>§11.4 Absolute HP value of the Phase 2 threshold gate.</summary>
+    public float GetPhase2ThresholdHp() =>
+        Mathf.Max(0f, MaxHealth) * Mathf.Clamp01(remakePhase2HpThresholdNormalized);
+
+    /// <summary>
+    /// True when applying <paramref name="incomingDamage"/> to <paramref name="currentHp"/>
+    /// would cross (or land at/below) the Phase 2 threshold while still above it (§11.4).
+    /// </summary>
+    public bool WouldCrossPhase2Threshold(float currentHp, float incomingDamage)
+    {
+        float threshold = GetPhase2ThresholdHp();
+        if (currentHp <= threshold)
+            return false;
+        return currentHp - Mathf.Max(0f, incomingDamage) <= threshold;
+    }
+
+    /// <summary>
+    /// §11.4 Clamp damage so HP lands exactly on the Phase 2 threshold instead of skipping it.
+    /// Returns the clamped damage amount to apply. A Boss must never die from damage crossing
+    /// a mandatory phase threshold — callers must then enter Phase Transition with damage disabled.
+    /// </summary>
+    public float ClampDamageToPhase2Threshold(float currentHp, float incomingDamage)
+    {
+        float threshold = GetPhase2ThresholdHp();
+        float damage = Mathf.Max(0f, incomingDamage);
+        if (currentHp <= threshold)
+            return damage;
+
+        float hpAfter = currentHp - damage;
+        if (hpAfter > threshold)
+            return damage;
+
+        // Clamp so applied damage leaves HP exactly at the threshold.
+        return Mathf.Max(0f, currentHp - threshold);
+    }
+
+    /// <summary>
+    /// Enumerate remake boss patterns eligible for the given phase and current HP ratio.
+    /// </summary>
+    public void CollectEligibleBossPatterns(int bossPhase, float currentHpNormalized, List<BossPatternSO> results)
+    {
+        if (results == null)
+            return;
+        results.Clear();
+        if (remakeBossPatterns == null)
+            return;
+
+        for (int i = 0; i < remakeBossPatterns.Count; i++)
+        {
+            BossPatternSO pattern = remakeBossPatterns[i];
+            if (pattern != null && pattern.IsEligible(bossPhase, currentHpNormalized))
+                results.Add(pattern);
+        }
+    }
+
+    /// <summary>Remake currency reward naming (§20 table). Backed by serialized <see cref="SoulsReward"/>.</summary>
+    public int DinarReward
+    {
+        get => SoulsReward;
+        set => SoulsReward = Mathf.Max(0, value);
+    }
+
+    /// <summary>Resolved roster archetype: authored remake field, else taxonomy map from legacy tier/role/archetype.</summary>
+    public EnemyRosterArchetype ResolveRosterArchetype()
+    {
+        if (isVerticalSliceLevel1Roster)
+            return remakeRosterArchetype;
+        return CombatTaxonomy.FromEnemyTier(tier, role);
+    }
+
     public void ApplyDesignData(
         string id,
         string displayName,
@@ -337,5 +464,119 @@ public class EnemyDefinitionSO : ScriptableObject
         }
 
         return so;
+    }
+
+    /// <summary>
+    /// Editor / generator write path for remake Vertical Slice Level 1 roster (§20 / T-19).
+    /// Forces absolute sheet HP / Damage / XP / Dinar (not multiplier-derived).
+    /// </summary>
+    public void EditorConfigureRemakeLevel1Roster(
+        string id,
+        string displayName,
+        string english,
+        EnemyRosterArchetype rosterArchetype,
+        EnemyTier enemyTier,
+        EnemyRole enemyRole,
+        float hp,
+        float damage,
+        int xp,
+        int dinar,
+        float poise,
+        string pattern,
+        string telegraphText,
+        string roleSummary,
+        bool resistHitstunWhilePoise,
+        EnemyArchetype legacyArchetype,
+        List<EnemyAttackPatternSO> patterns)
+    {
+        designId = id;
+        DisplayName = displayName;
+        englishName = english;
+        levelIndex = 1;
+        areaName = "Vertical Slice — Level 1";
+        tier = enemyTier;
+        role = enemyRole;
+        remakeRosterArchetype = rosterArchetype;
+        MaxHealth = hp;
+        AttackDamage = damage;
+        ExpReward = xp;
+        SoulsReward = dinar;
+        maxPoise = Mathf.Max(0f, poise);
+        attackPattern = pattern;
+        telegraph = telegraphText;
+        remakeRoleSummary = roleSummary ?? string.Empty;
+        resistsOrdinaryHitstunWhilePoiseAboveZero = resistHitstunWhilePoise;
+        Archetype = legacyArchetype;
+        IsEliteOrBoss = rosterArchetype == EnemyRosterArchetype.EliteTank
+                        || rosterArchetype == EnemyRosterArchetype.Boss;
+        isVerticalSliceLevel1Roster = true;
+        deferredBeyondVerticalSlice = false;
+        hpMultiplier = 1f;
+        damageMultiplier = 1f;
+        designNote = roleSummary ?? designNote;
+
+        if (patterns != null)
+            AttackPatterns = new List<EnemyAttackPatternSO>(patterns);
+    }
+
+    /// <summary>Marks a catalog enemy as out of Vertical Slice Level 1 spawn tables.</summary>
+    public void EditorMarkDeferredBeyondVerticalSlice(bool deferred = true)
+    {
+        deferredBeyondVerticalSlice = deferred;
+        if (deferred)
+            isVerticalSliceLevel1Roster = false;
+    }
+
+    /// <summary>
+    /// Editor / generator write path for remake boss pattern wiring + §11.4 threshold (T-20).
+    /// Preserves absolute sheet HP / XP / Dinar from T-19.
+    /// </summary>
+    public void EditorConfigureRemakeBossPatterns(
+        List<BossPatternSO> patterns,
+        float phase2HpThresholdNormalized,
+        float targetDurationMinSeconds,
+        float targetDurationMaxSeconds,
+        string patternBlurb,
+        string telegraphBlurb,
+        string phase1Description,
+        string phase2Description)
+    {
+        remakeBossPatterns = patterns != null
+            ? new List<BossPatternSO>(patterns)
+            : new List<BossPatternSO>();
+        remakePhase2HpThresholdNormalized = Mathf.Clamp(phase2HpThresholdNormalized, 0.05f, 0.95f);
+        remakeTargetDurationMinSeconds = Mathf.Max(0f, targetDurationMinSeconds);
+        remakeTargetDurationMaxSeconds = Mathf.Max(
+            remakeTargetDurationMinSeconds,
+            targetDurationMaxSeconds);
+
+        if (!string.IsNullOrWhiteSpace(patternBlurb))
+            attackPattern = patternBlurb;
+        if (!string.IsNullOrWhiteSpace(telegraphBlurb))
+            telegraph = telegraphBlurb;
+
+        phaseCount = 2;
+        if (!string.IsNullOrWhiteSpace(phase1Description))
+            phase1Desc = phase1Description;
+        if (!string.IsNullOrWhiteSpace(phase2Description))
+            phase2Desc = phase2Description;
+
+        // Midpoint of §21.1 duration band stored on the legacy design field for tooling.
+        targetCombatSeconds = (remakeTargetDurationMinSeconds + remakeTargetDurationMaxSeconds) * 0.5f;
+        IsEliteOrBoss = true;
+    }
+
+    /// <summary>Maps remake roster archetype onto the closest legacy <see cref="EnemyArchetype"/> for prefab bridges.</summary>
+    public static EnemyArchetype ToLegacyArchetype(EnemyRosterArchetype roster)
+    {
+        return roster switch
+        {
+            EnemyRosterArchetype.Chaser => EnemyArchetype.Skirmisher,
+            EnemyRosterArchetype.Charger => EnemyArchetype.Vanguard,
+            EnemyRosterArchetype.Ranged => EnemyArchetype.Ranger,
+            EnemyRosterArchetype.EliteTank => EnemyArchetype.Bulwark,
+            EnemyRosterArchetype.Boss => EnemyArchetype.Boss,
+            _ => EnemyArchetype.Melee
+        };
     }
 }

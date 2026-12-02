@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Dupa Cendana Mistis
   description: Leaves incense trail slowing enemies by 50% (15% on Boss) for 5s
   icon: {fileID: 0}
-  category: 0
+  category: 2
   maxStackSize: 1
   statModifiers: []
   culturalOrigin: Nusantara
@@ -39,3 +39,13 @@ MonoBehaviour:
   passiveDescription: Leaves incense trail slowing enemies by 50% (15% on Boss) for
     5s
   artifactVisual: {fileID: 0}
+  activeKind: 0
+  aoeRadiusMeters: 0
+  aoeHpDamage: 0
+  ordinaryEnemyStopSeconds: 0
+  eliteBossPoiseDamage: 0
+  grantsFreeBossStun: 0
+  shieldHp: 0
+  isVerticalSliceBaseline: 0
+  deferredBeyondVerticalSlice: 1
+  usesExplicitActivationState: 1

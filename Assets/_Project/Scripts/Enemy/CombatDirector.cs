@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TheLastSasak.Enemy;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -19,22 +20,21 @@ public enum CombatSector
     RangedOuter = 4
 }
 
+/// <summary>
+/// Spatial slot / tactical coordination director.
+/// Attack Token budget is owned exclusively by <see cref="AttackTokenDirector"/> (T-38 SplitExtract).
+/// Token APIs here are thin AdapterWrap forwards so legacy callers keep compiling.
+/// </summary>
 public class CombatDirector : MonoBehaviour
 {
     public static CombatDirector Instance { get; private set; }
 
-    [Header("Attack Budget (Phase 2-4)")]
-    [SerializeField] private int maxConcurrentMeleeAttackers = 1;
-    [SerializeField] private int maxConcurrentFlankers = 2;
-    [SerializeField] private int maxConcurrentRangedAttackers = 1;
-
     [Header("Spatial Slot Tuning")]
+    [SerializeField] private int maxConcurrentFlankers = 2;
     [SerializeField] private float slotReassignInterval = 0.25f;
     [SerializeField] private float wideFlankClearance = 2.4f;
 
     private readonly List<EnemyBrain> _registeredEnemies = new List<EnemyBrain>();
-    private readonly HashSet<Component> _activeMeleeAttackers = new HashSet<Component>();
-    private readonly HashSet<Component> _activeRangedAttackers = new HashSet<Component>();
     private readonly Dictionary<EnemyBrain, CombatSector> _assignedSectors = new Dictionary<EnemyBrain, CombatSector>();
     private readonly Dictionary<EnemyBrain, EnemyTacticalRole> _assignedRoles = new Dictionary<EnemyBrain, EnemyTacticalRole>();
 
@@ -51,6 +51,12 @@ public class CombatDirector : MonoBehaviour
             return;
         }
         Instance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     private void Update()
@@ -80,42 +86,16 @@ public class CombatDirector : MonoBehaviour
         ReleaseAttackSlot(enemy);
     }
 
+    /// <summary>AdapterWrap → <see cref="AttackTokenDirector.TryRequestToken"/> (sole token owner).</summary>
     public bool TryRequestAttackSlot(Component requester)
     {
-        if (requester == null) return false;
-
-        CleanupInvalidEntries();
-
-        // Elite dan Boss selalu mendapat prioritas serangan agar tidak tertahan oleh minion
-        if (requester is EnemyBrain brain && brain.IsEliteOrBoss)
-        {
-            _assignedRoles[brain] = EnemyTacticalRole.Engage;
-            return true;
-        }
-
-        bool isRanged = IsRangedRequester(requester);
-        HashSet<Component> pool = isRanged ? _activeRangedAttackers : _activeMeleeAttackers;
-        int limit = isRanged ? maxConcurrentRangedAttackers : maxConcurrentMeleeAttackers;
-
-        if (pool.Contains(requester))
-            return true;
-
-        if (pool.Count >= limit)
-            return false;
-
-        pool.Add(requester);
-
-        if (requester is EnemyBrain normalBrain)
-            _assignedRoles[normalBrain] = EnemyTacticalRole.Engage;
-
-        return true;
+        return AttackTokenDirector.TryRequest(requester);
     }
 
+    /// <summary>AdapterWrap → <see cref="AttackTokenDirector.ReleaseToken"/>.</summary>
     public void ReleaseAttackSlot(Component requester)
     {
-        if (requester == null) return;
-        _activeMeleeAttackers.Remove(requester);
-        _activeRangedAttackers.Remove(requester);
+        AttackTokenDirector.TryRelease(requester);
     }
 
     // Legacy compatibility untuk EnemyController.cs
@@ -273,7 +253,10 @@ public class CombatDirector : MonoBehaviour
             if (enemy.CurrentState == EnemyBrainState.Telegraph ||
                 enemy.CurrentState == EnemyBrainState.Startup ||
                 enemy.CurrentState == EnemyBrainState.Execution ||
-                enemy.CurrentState == EnemyBrainState.Staggered)
+                enemy.CurrentState == EnemyBrainState.Staggered ||
+                enemy.CurrentState == EnemyBrainState.HitReactionRecovery ||
+                enemy.CurrentState == EnemyBrainState.Spawn ||
+                enemy.CurrentState == EnemyBrainState.Dead)
             {
                 _assignedRoles[enemy] = EnemyTacticalRole.Engage;
                 continue;
@@ -321,7 +304,8 @@ public class CombatDirector : MonoBehaviour
                 else
                 {
                     _assignedSectors[enemy] = CombatSector.Front;
-                    _assignedRoles[enemy] = (_activeMeleeAttackers.Contains(enemy) || enemy.IsEliteOrBoss)
+                    bool holdsToken = AttackTokenDirector.TryHasToken(enemy);
+                    _assignedRoles[enemy] = (holdsToken || enemy.IsEliteOrBoss)
                         ? EnemyTacticalRole.Engage
                         : EnemyTacticalRole.Hold;
                 }
@@ -436,23 +420,8 @@ public class CombatDirector : MonoBehaviour
         return true;
     }
 
-    private bool IsRangedRequester(Component requester)
-    {
-        if (requester is EnemyBrain brain && brain.Definition != null)
-        {
-            EnemyArchetype arch = brain.Definition.Archetype;
-            return brain.Definition.PreferredZone == PreferredCombatZone.Ranged ||
-                   arch == EnemyArchetype.Ranged ||
-                   arch == EnemyArchetype.Ranger ||
-                   arch == EnemyArchetype.Controller;
-        }
-        return false;
-    }
-
     private void CleanupInvalidEntries()
     {
         _registeredEnemies.RemoveAll(e => e == null || !e.gameObject.activeInHierarchy || e.CurrentState == EnemyBrainState.Dead);
-        _activeMeleeAttackers.RemoveWhere(e => e == null || !e.gameObject.activeInHierarchy);
-        _activeRangedAttackers.RemoveWhere(e => e == null || !e.gameObject.activeInHierarchy);
     }
 }

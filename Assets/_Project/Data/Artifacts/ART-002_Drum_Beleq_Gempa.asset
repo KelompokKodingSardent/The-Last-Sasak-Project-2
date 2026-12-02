@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Drum Beleq Gempa
   description: AoE Shockwave 100% Stun 1.5s; Knockback on Boss
   icon: {fileID: 0}
-  category: 0
+  category: 2
   maxStackSize: 1
   statModifiers: []
   culturalOrigin: Lombok
@@ -37,3 +37,13 @@ MonoBehaviour:
   flavorText: Dentum gendang yang mengguncang lutut raksasa.
   passiveDescription: AoE Shockwave 100% Stun 1.5s; Knockback on Boss
   artifactVisual: {fileID: 0}
+  activeKind: 0
+  aoeRadiusMeters: 0
+  aoeHpDamage: 0
+  ordinaryEnemyStopSeconds: 0
+  eliteBossPoiseDamage: 0
+  grantsFreeBossStun: 0
+  shieldHp: 0
+  isVerticalSliceBaseline: 0
+  deferredBeyondVerticalSlice: 1
+  usesExplicitActivationState: 1

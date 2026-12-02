@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using TheLastSasak.Data;
+using TheLastSasak.World;
+using TheLastSasak.World.Generation;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -20,6 +23,114 @@ public class MapValidationReport
 public class MapValidator
 {
     private const float NavMeshCheckRadius = 3.0f;
+
+    /// <summary>§23 chunk-map validation (count, anti-repetition, sockets, optional NavMesh).</summary>
+    public MapValidationReport ValidateChunkMap(
+        GeneratedChunkMap map,
+        RuntimeNavMeshBuilder navMeshBuilder)
+    {
+        MapValidationReport report = new MapValidationReport();
+        if (map == null || map.Route == null)
+        {
+            report.Errors.Add("GeneratedChunkMap is null.");
+            return report;
+        }
+
+        int count = map.InstantiatedChunkCount;
+        if (count < CombatTaxonomy.StoryLevelChunkInstanceMin
+            || count > CombatTaxonomy.StoryLevelChunkInstanceMax)
+        {
+            report.Errors.Add(
+                $"Instantiated chunk count {count} outside §23.1 range " +
+                $"{CombatTaxonomy.StoryLevelChunkInstanceMin}-{CombatTaxonomy.StoryLevelChunkInstanceMax}.");
+        }
+
+        // Unselected forks must not be counted in Route.
+        for (int i = 0; i < map.UnselectedForkBranches.Count; i++)
+        {
+            ChunkPlanEntry fork = map.UnselectedForkBranches[i];
+            if (fork != null && fork.IsSelectedForkBranch)
+                report.Errors.Add("Unselected fork branch incorrectly marked selected.");
+        }
+
+        for (int i = 0; i < map.Route.Count; i++)
+        {
+            ChunkPlanEntry entry = map.Route[i];
+            if (entry == null || entry.Metadata == null)
+            {
+                report.Errors.Add($"Route entry {i} missing metadata.");
+                continue;
+            }
+
+            if (i > 0)
+            {
+                ChunkPlanEntry prev = map.Route[i - 1];
+                if (ChunkMetadataSO.ViolatesConsecutiveRepeat(prev.Metadata, entry.Metadata))
+                    report.Errors.Add($"§23.5 consecutive repeat at index {i}: {entry.ChunkId}");
+                if (ChunkMetadataSO.ViolatesConsecutiveFork(prev.Metadata, entry.Metadata))
+                    report.Errors.Add($"§23.5 consecutive forks at index {i}.");
+
+                if (prev.Metadata.RequiresCompatibleFloorGeometry
+                    && !prev.Metadata.IsSocketCompatibleWith(entry.Metadata))
+                {
+                    report.Warnings.Add(
+                        $"Socket soft-mismatch {prev.ChunkId} → {entry.ChunkId} (generation may have relaxed).");
+                }
+            }
+
+            if (i >= 2)
+            {
+                ChunkPlanEntry a = map.Route[i - 2];
+                ChunkPlanEntry b = map.Route[i - 1];
+                if (i >= 5)
+                {
+                    ChunkPlanEntry p0 = map.Route[i - 5];
+                    ChunkPlanEntry p1 = map.Route[i - 4];
+                    ChunkPlanEntry p2 = map.Route[i - 3];
+                    if (ChunkMetadataSO.ViolatesIdenticalThreeChunkSequence(
+                            p0.AntiRepetitionKey, p1.AntiRepetitionKey, p2.AntiRepetitionKey,
+                            a.AntiRepetitionKey, b.AntiRepetitionKey, entry.AntiRepetitionKey))
+                    {
+                        report.Errors.Add($"§23.5 identical three-chunk sequence ending at {i}.");
+                    }
+                }
+            }
+        }
+
+        bool hasBoss = false;
+        for (int i = 0; i < map.Route.Count; i++)
+        {
+            if (map.Route[i] != null && map.Route[i].IsBossArena)
+                hasBoss = true;
+        }
+
+        if (!hasBoss)
+            report.Warnings.Add("Route has no IsBossArena flag (expected final chunk).");
+
+        if (navMeshBuilder != null)
+        {
+            // Bake is deferred until chunks are streamed; continuity checked when baked.
+            if (navMeshBuilder.IsBaked)
+            {
+                var continuityErrors = new List<string>();
+                if (!navMeshBuilder.ValidateChunkRouteContinuity(map, continuityErrors))
+                {
+                    for (int i = 0; i < continuityErrors.Count; i++)
+                        report.Errors.Add(continuityErrors[i]);
+                }
+            }
+            else
+            {
+                report.Warnings.Add("NavMesh not baked yet — continuity will be validated after streaming.");
+            }
+        }
+        else
+        {
+            report.Warnings.Add("RuntimeNavMeshBuilder missing; chunk NavMesh continuity skipped.");
+        }
+
+        return report;
+    }
 
     public MapValidationReport ValidateAndBake(
         GeneratedMapData mapData,

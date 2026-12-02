@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3886fb5c59325be408da3dd8e28ae835, type: 3}
+  m_Name: JMP-VS_Angin_Rinjani
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Progression.JampiDefinitionSO
+  jampiId: jmp.vs.angin.rinjani
+  displayName: Angin Rinjani
+  rarity: 2
+  designCategory: 6
+  description: "Jampi angin puncak Rinjani \u2014 affinity kilat berantai. Evolution
+    component for Keris (\xA726.2)."
+  maximumLevel: 5
+  levelEffects:
+  - Level: 1
+    EffectDescription: "Wind/lightning affinity Lv.1: +4% Attack Damage. Required
+      for Keris Nagasasra Badai (\xA726.2)."
+    PrimaryValue: 0.04
+    SecondaryValue: 1
+    StatModifiers:
+    - statType: 1
+      operation: 1
+      value: 0.04
+      sourceId: 
+  - Level: 2
+    EffectDescription: "Wind/lightning affinity Lv.2: +6% Attack Damage. Required
+      for Keris Nagasasra Badai (\xA726.2)."
+    PrimaryValue: 0.06
+    SecondaryValue: 2
+    StatModifiers:
+    - statType: 1
+      operation: 1
+      value: 0.06
+      sourceId: 
+  - Level: 3
+    EffectDescription: "Wind/lightning affinity Lv.3: +8% Attack Damage. Required
+      for Keris Nagasasra Badai (\xA726.2)."
+    PrimaryValue: 0.08
+    SecondaryValue: 3
+    StatModifiers:
+    - statType: 1
+      operation: 1
+      value: 0.08
+      sourceId: 
+  - Level: 4
+    EffectDescription: "Wind/lightning affinity Lv.4: +10% Attack Damage. Required
+      for Keris Nagasasra Badai (\xA726.2)."
+    PrimaryValue: 0.099999994
+    SecondaryValue: 4
+    StatModifiers:
+    - statType: 1
+      operation: 1
+      value: 0.099999994
+      sourceId: 
+  - Level: 5
+    EffectDescription: "Wind/lightning affinity Lv.5: +12% Attack Damage. Required
+      for Keris Nagasasra Badai (\xA726.2)."
+    PrimaryValue: 0.12
+    SecondaryValue: 5
+    StatModifiers:
+    - statType: 1
+      operation: 1
+      value: 0.12
+      sourceId: 
+  compatibleWeaponIds:
+  - wpn-001
+  compatibleWeaponTypes: 06000000
+  evolutionId: evo.vs.keris.nagasasra.badai
+  isEvolutionRequiredJampi: 1
+  draftAppearanceWeight: 1.25
+  elementalAffinity: 2
+  isVerticalSliceBaseline: 1

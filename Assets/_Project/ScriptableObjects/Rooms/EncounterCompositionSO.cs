@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using TheLastSasak.Data;
+using TheLastSasak.World;
 using UnityEngine;
 
 public enum EncounterPresetType
@@ -39,6 +41,55 @@ public class EncounterCompositionSO : ScriptableObject
     [Header("Spawn Point Tag Preferences (Optional)")]
     public List<SpawnTagPreference> SpawnTagPreferences = new List<SpawnTagPreference>();
 
+    // -------------------------------------------------------------------------
+    // Remake §23.3 Encounter tags (T-21)
+    // -------------------------------------------------------------------------
+
+    [Header("Remake Encounter Tag (§23.3)")]
+    [Tooltip("Combat / Exploration / Treasure / Hazard / Recovery / Elite / BossApproach.")]
+    [SerializeField] private EncounterTag remakeEncounterTag = EncounterTag.Combat;
+
+    [Tooltip("Optional ChunkMetadata filter — empty means any chunk with matching encounter tag.")]
+    [SerializeField] private List<ChunkMetadataSO> compatibleChunks = new List<ChunkMetadataSO>();
+
+    [Tooltip("True for Vertical Slice compositions retargeted by T-21.")]
+    [SerializeField] private bool isVerticalSliceRetarget;
+
+    public EncounterTag RemakeEncounterTag => remakeEncounterTag;
+    public IReadOnlyList<ChunkMetadataSO> CompatibleChunks => compatibleChunks;
+    public bool IsVerticalSliceRetarget => isVerticalSliceRetarget;
+
+    public void EditorConfigureRemakeEncounterTag(
+        EncounterTag tag,
+        bool verticalSlice = true,
+        List<ChunkMetadataSO> chunks = null)
+    {
+        remakeEncounterTag = tag;
+        isVerticalSliceRetarget = verticalSlice;
+        compatibleChunks = chunks != null
+            ? new List<ChunkMetadataSO>(chunks)
+            : new List<ChunkMetadataSO>();
+    }
+
+    public bool IsCompatibleWithChunk(ChunkMetadataSO chunk, int runDepth)
+    {
+        if (chunk == null)
+            return false;
+        if (runDepth < MinRunDepth || runDepth > MaxRunDepth)
+            return false;
+        if (chunk.EncounterTag != remakeEncounterTag && remakeEncounterTag != EncounterTag.Combat)
+        {
+            // Combat compositions may still fill Elite / Hazard combat populations.
+            if (!(remakeEncounterTag == EncounterTag.Combat && CombatTaxonomy.IsCombatEncounter(chunk.EncounterTag)))
+                return false;
+        }
+
+        if (compatibleChunks != null && compatibleChunks.Count > 0 && !compatibleChunks.Contains(chunk))
+            return false;
+
+        return Enemies != null && Enemies.Count > 0;
+    }
+
     public bool IsCompatibleWith(RoomDefinitionSO roomDef, int runDepth)
     {
         if (Enemies == null || Enemies.Count == 0)
@@ -60,6 +111,19 @@ public class EncounterCompositionSO : ScriptableObject
                 if (!roomDef.HasTag(RequiredRoomTags[i]))
                     return false;
             }
+        }
+
+        // Remake bridge: when the room has a linked chunk / authored tag, require compatibility.
+        if (isVerticalSliceRetarget || roomDef.RemakeChunkMetadata != null)
+        {
+            EncounterTag roomTag = roomDef.ResolveRemakeEncounterTag();
+            if (remakeEncounterTag != EncounterTag.Combat && remakeEncounterTag != roomTag)
+                return false;
+            if (roomDef.RemakeChunkMetadata != null &&
+                compatibleChunks != null &&
+                compatibleChunks.Count > 0 &&
+                !compatibleChunks.Contains(roomDef.RemakeChunkMetadata))
+                return false;
         }
 
         return true;

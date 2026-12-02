@@ -1,10 +1,25 @@
 using System.Collections.Generic;
+using TheLastSasak.World.Generation;
 
+/// <summary>
+/// Deterministic room-graph builder (room → chunk bridge until T-83).
+/// Consumes a chunk-scoped <see cref="DeterministicRng"/> so loot sibling streams cannot
+/// perturb topology when forked from the same <see cref="SeedHierarchy"/> chunk seed.
+/// </summary>
 public class RoomGraphGenerator
 {
     public bool TryGenerate(
         MapGenerationConfigSO config,
         int seed,
+        out RoomGraph graph,
+        out string failureReason)
+    {
+        return TryGenerate(config, new DeterministicRng(seed), out graph, out failureReason);
+    }
+
+    public bool TryGenerate(
+        MapGenerationConfigSO config,
+        DeterministicRng rng,
         out RoomGraph graph,
         out string failureReason)
     {
@@ -17,8 +32,10 @@ public class RoomGraphGenerator
             return false;
         }
 
-        System.Random rng = new System.Random(seed);
-        graph = new RoomGraph { Seed = seed };
+        if (rng == null)
+            rng = new DeterministicRng(1);
+
+        graph = new RoomGraph { Seed = rng.Seed };
 
         // 1. TAHAP A — BANGUN MAIN PATH TOPOLOGY (Start -> Path Nodes -> Exit)
         RoomNodeData startNode = graph.AddNode(RoomRole.Start, depth: 1, isMainPath: true);
@@ -46,6 +63,7 @@ public class RoomGraphGenerator
         GenerateBranches(graph, config, branchableMainNodes, rng);
 
         // 3. ASSIGN ROOM DEFINITION & ENCOUNTER COMPOSITION PER NODE
+        // Catalog APIs accept System.Random; DeterministicRng inherits Random for drop-in use.
         Dictionary<string, int> usedRoomCounts = new Dictionary<string, int>();
         for (int i = 0; i < graph.Nodes.Count; i++)
         {
@@ -60,7 +78,6 @@ public class RoomGraphGenerator
                 minConnectors
             );
 
-            // Fallback untuk Traversal jika belum ada prefab corridor bertipe Traversal
             if (selectedDef == null && node.Role == RoomRole.Traversal)
             {
                 selectedDef = config.RoomCatalog.PickWeightedRoom(
@@ -72,7 +89,6 @@ public class RoomGraphGenerator
                 );
             }
 
-            // Fallback untuk Elite jika belum ada prefab Elite khusus
             if (selectedDef == null && node.Role == RoomRole.Elite)
             {
                 selectedDef = config.RoomCatalog.PickWeightedRoom(
@@ -96,6 +112,8 @@ public class RoomGraphGenerator
 
             if (RequiresEncounter(node.Role))
             {
+                // Encounter composition draws stay on the chunk topology stream for room-graph bridge.
+                // Chunk-pipeline callers (T-83+) should prefer SeedHierarchy.CreateEncounterRng instead.
                 node.AssignedEncounter = config.PickCompatibleEncounter(selectedDef, node.Depth, rng);
             }
         }
@@ -111,12 +129,11 @@ public class RoomGraphGenerator
         RoomGraph graph,
         MapGenerationConfigSO config,
         List<RoomNodeData> branchableMainNodes,
-        System.Random rng)
+        DeterministicRng rng)
     {
         if (config.MaxBranchCount <= 0 || branchableMainNodes.Count == 0)
             return;
 
-        // Acak urutan kandidat node sumber cabang secara deterministik
         List<RoomNodeData> candidates = new List<RoomNodeData>(branchableMainNodes);
         for (int i = candidates.Count - 1; i > 0; i--)
         {
@@ -157,7 +174,7 @@ public class RoomGraphGenerator
         MapGenerationConfigSO config,
         bool isDeadEnd,
         ref bool elitePlaced,
-        System.Random rng)
+        DeterministicRng rng)
     {
         if (!isDeadEnd)
             return rng.NextDouble() < 0.5 ? RoomRole.Traversal : RoomRole.Combat;

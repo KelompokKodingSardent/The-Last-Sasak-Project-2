@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Uang Kepeng Berlubang
   description: +0.5% Total DMG per coin + auto-blocks 1 projectile every 3s
   icon: {fileID: 0}
-  category: 0
+  category: 2
   maxStackSize: 1
   statModifiers: []
   culturalOrigin: Bali
@@ -37,3 +37,13 @@ MonoBehaviour:
   flavorText: Kepeng berlubang yang menghitung dendam dengan tiap koin.
   passiveDescription: +0.5% Total DMG per coin + auto-blocks 1 projectile every 3s
   artifactVisual: {fileID: 0}
+  activeKind: 0
+  aoeRadiusMeters: 0
+  aoeHpDamage: 0
+  ordinaryEnemyStopSeconds: 0
+  eliteBossPoiseDamage: 0
+  grantsFreeBossStun: 0
+  shieldHp: 0
+  isVerticalSliceBaseline: 0
+  deferredBeyondVerticalSlice: 1
+  usesExplicitActivationState: 1

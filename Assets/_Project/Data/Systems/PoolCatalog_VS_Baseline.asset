@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 802e1cf798bc4354fbe94dacc861b11f, type: 3}
+  m_Name: PoolCatalog_VS_Baseline
+  m_EditorClassIdentifier: Assembly-CSharp::PoolCatalogSO
+  enemyActiveCap: 50
+  enemyProjectileActiveCap: 60
+  playerProjectileActiveCap: 40
+  projectileTotalActiveCap: 100
+  xpGemActiveCap: 150
+  environmentalHazardActiveCap: 1
+  poolManagerIsNotSpawnAuthority: 1
+  isVerticalSliceBaseline: 1
+  entries:
+  - Prefab: {fileID: 4440497462046012885, guid: c69651906411d864fad3236d6067caca, type: 3}
+    Category: 1
+    PrewarmCount: 50
+    DefaultCapacity: 50
+    MaxSize: 50
+    GameplayActiveHardCap: 50
+  - Prefab: {fileID: 8896547393191082939, guid: ab539cab79ae4dd44a456d263a5b9be4, type: 3}
+    Category: 2
+    PrewarmCount: 60
+    DefaultCapacity: 60
+    MaxSize: 60
+    GameplayActiveHardCap: 60
+  - Prefab: {fileID: 8808541818249674443, guid: a744f2c241fd6574ebe0b9c7efb32383, type: 3}
+    Category: 3
+    PrewarmCount: 40
+    DefaultCapacity: 40
+    MaxSize: 40
+    GameplayActiveHardCap: 40
+  - Prefab: {fileID: 2644536962152201737, guid: 479302989dc599f4c9209d9b8bc94c3a, type: 3}
+    Category: 4
+    PrewarmCount: 120
+    DefaultCapacity: 150
+    MaxSize: 150
+    GameplayActiveHardCap: 150
+  - Prefab: {fileID: 0}
+    Category: 5
+    PrewarmCount: 1
+    DefaultCapacity: 1
+    MaxSize: 4
+    GameplayActiveHardCap: 1

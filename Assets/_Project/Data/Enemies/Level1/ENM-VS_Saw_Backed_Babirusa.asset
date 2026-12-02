@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb11c5288c282964d9073c2dfb0ef7ac, type: 3}
+  m_Name: ENM-VS_Saw_Backed_Babirusa
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinitionSO
+  designId: enm.vs.saw.backed.babirusa
+  englishName: Saw-Backed Babirusa
+  levelIndex: 1
+  areaName: "Vertical Slice \u2014 Level 1"
+  tier: 0
+  role: 0
+  hpMultiplier: 1
+  damageMultiplier: 1
+  attackPattern: Straight-line charge; pillar collision stuns 2.0s
+  telegraph: Red directional line 0.70s
+  weakness: 
+  resistance: 
+  immunities: 
+  dropTableId: 
+  loreId: 
+  designNote: Straight-line charging threat.
+  title: 
+  phaseCount: 0
+  phase1Desc: 
+  phase2Desc: 
+  phase3Desc: 
+  enrageTimer: 0
+  targetCombatSeconds: 0
+  mainReward: 
+  DisplayName: Saw-Backed Babirusa
+  Archetype: 3
+  MaxHealth: 75
+  MoveSpeed: 5.2
+  DetectRange: 12
+  AttackRange: 6.5
+  AttackDamage: 14
+  AttackCooldown: 1.2
+  ExpReward: 18
+  SoulsReward: 2
+  Attack: {fileID: 0}
+  IdealCombatDistance: 5
+  SpacingTolerance: 0.45
+  StrafeSpeed: 2.2
+  RepositionSpeed: 3.6
+  RotationSpeed: 12
+  StaggerPunishDuration: 2
+  AttackDecisionDelay: {x: 0.25, y: 0.55}
+  PreferredZone: 0
+  FlankAngle: 95
+  AllowRearFlank: 0
+  PlayerFacingAvoidAngle: 45
+  FlankRepositionChance: 0.65
+  CanSideDash: 0
+  SideDashDistance: 2.2
+  SideDashDuration: 0.18
+  SideDashCooldown: 2.6
+  SeparationRadius: 1.35
+  SeparationStrength: 2.4
+  MinSafeDistance: 0
+  RequireLineOfSight: 0
+  ObstacleLayerMask:
+    serializedVersion: 2
+    m_Bits: 0
+  BaseStaggerResistance: 0
+  HasFrontalGuard: 0
+  FrontalGuardAngle: 110
+  IsEliteOrBoss: 0
+  StaggerGrowthPerBreak: 0.2
+  BossStages: []
+  AttackPatterns:
+  - {fileID: 11400000, guid: 53ca37d0464ae564f81070e9053e00ec, type: 2}
+  remakeRosterArchetype: 1
+  maxPoise: 0
+  isVerticalSliceLevel1Roster: 1
+  deferredBeyondVerticalSlice: 0
+  remakeRoleSummary: Straight-line charging threat.
+  resistsOrdinaryHitstunWhilePoiseAboveZero: 0
+  remakeBossPatterns: []
+  remakePhase2HpThresholdNormalized: 0.5
+  remakeTargetDurationMinSeconds: 90
+  remakeTargetDurationMaxSeconds: 150

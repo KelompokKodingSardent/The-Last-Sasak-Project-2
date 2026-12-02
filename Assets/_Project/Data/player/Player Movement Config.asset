@@ -12,16 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2426b141d09e8d342856869fb9ab6115, type: 3}
   m_Name: Player Movement Config
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovementConfig
-  MoveSpeed: 8
+  MoveSpeed: 7.5
+  AccelerationTime: 0.05
+  DecelerationTime: 0.06
   TurnSmoothTime: 0.08
-  Gravity: -20
-  StepOffset: 0.4
+  Gravity: -9.81
+  GroundStickVelocity: -2
   SlopeLimit: 45
-  AutoJumpHeight: 1.1
+  StepOffset: 0.3
+  SkinWidth: 0.08
+  MinMoveDistance: 0.001
+  JumpEnabled: 0
+  AutoJumpHeight: 0
   AttackMoveSpeedMultiplier: 0.35
   ParryMoveSpeedMultiplier: 0.2
   AimSnapTurnTime: 0.03
-  DodgeDistance: 5
-  DodgeDuration: 0.22
+  DodgeDistance: 4.5
+  DodgeDuration: 0.28
   DodgeIFrame: 0.18
-  DodgeCooldown: 0.45
+  DodgeCooldown: 0.25
+  DashInputBuffer: 0.12

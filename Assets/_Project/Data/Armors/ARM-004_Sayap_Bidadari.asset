@@ -62,3 +62,9 @@ MonoBehaviour:
   armorMaterial: {fileID: 0}
   armorVisualId: Sayap_Bidadari
   armorDescription: Sayap tipis yang menjauhkan bilah dari dada musuh.
+  armorSlot: 0
+  mainAffixCategory: 0
+  mainAffixValue: 0
+  isVerticalSliceBaseline: 0
+  hubOnlyEquipOwnership: 1
+  deferredBeyondVerticalSlice: 1

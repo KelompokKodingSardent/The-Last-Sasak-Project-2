@@ -396,11 +396,12 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b34aa45c56f348b40824f3bdc45fbdae, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  m_EditorClassIdentifier: Assembly-CSharp::GameStateController
   MainMenuScene: MainMenu
-  HubScene: MainMenu
+  HubScene: Hub
   CombatScene: EndlessArena
-  ForestRunScene: EndlessArena
+  ForestRunScene: Level1_VerticalSlice
+  runDirector: {fileID: 0}
 --- !u!1 &500012
 GameObject:
   m_ObjectHideFlags: 0
@@ -447,6 +448,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb4009e44ad1c0544bda9b24d8427fbe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatSystem
+  damageResolver: {fileID: 0}
 --- !u!114 &500015
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -458,7 +460,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 66ea86984935f0c4cb1e4b13ebc8d844, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CombatResolver
+  m_EditorClassIdentifier: Assembly-CSharp::DamageResolver
 --- !u!114 &500016
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -561,6 +563,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30cd620ec8d84ab42aaa3293c2d20d5a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurrencyWallet
+  economyConfig: {fileID: 0}
+  currencyDefinition: {fileID: 0}
+  dinar: 0
+  guaranteedEarnedThisRun: 0
+  optionalEarnedThisRun: 0
+  spentThisRun: 0
 --- !u!1 &500023
 GameObject:
   m_ObjectHideFlags: 0
@@ -605,7 +613,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54fcc9072c8ff3c4997e4937f68a670d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ExperienceSystem
-  ExpPerLevel: 50
+  progressionConfig: {fileID: 0}
+  xpGemPrefab: {fileID: 0}
+  xpGemMergeRadiusMeters: 8
+  preferPooledGems: 1
+  expPerLevelFallback: 50
 --- !u!1 &500026
 GameObject:
   m_ObjectHideFlags: 0
@@ -741,9 +753,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 49b2567605f588541be4b7f01aeeacb5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatDirector
-  maxConcurrentMeleeAttackers: 1
   maxConcurrentFlankers: 2
-  maxConcurrentRangedAttackers: 1
   slotReassignInterval: 0.25
   wideFlankClearance: 2.4
 --- !u!1 &500035
@@ -853,6 +863,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0aab6e41616f77e41990030cb8517d8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuUI
+  startRunButton: {fileID: 0}
+  hubButton: {fileID: 0}
+  continueButton: {fileID: 0}
+  optionsButton: {fileID: 0}
+  quitButton: {fileID: 0}
+  optionsPanel: {fileID: 0}
+  accessibilitySettings: {fileID: 0}
 --- !u!1 &500042
 GameObject:
   m_ObjectHideFlags: 0
@@ -1966,6 +1983,139 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &931723957
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 931723959}
+  - component: {fileID: 931723958}
+  m_Layer: 0
+  m_Name: --- T-126 PerformanceStressHarness ---
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &931723958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 931723957}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85202400697c331438300e5612194dd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Diagnostics.PerformanceStressHarness
+  enemyPrefab: {fileID: 4440497462046012885, guid: c69651906411d864fad3236d6067caca, type: 3}
+  projectilePrefab: {fileID: 8063527818602778288, guid: 2b608008f27925842b8c4b81142c7fed, type: 3}
+  xpGemPrefab: {fileID: 2644536962152201737, guid: 479302989dc599f4c9209d9b8bc94c3a, type: 3}
+  sampleDurationSeconds: 60
+  runOnStart: 0
+  populateFromPool: 1
+--- !u!4 &931723959
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 931723957}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1161183957
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1161183961}
+  - component: {fileID: 1161183960}
+  - component: {fileID: 1161183959}
+  - component: {fileID: 1161183958}
+  m_Layer: 0
+  m_Name: --- T-125 QualityGateRunner ---
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1161183958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1161183957}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f6475c8bed0f1c4e890f9dc8807d327, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Diagnostics.SeedReproducibilityHarness
+  testRunSeed: 42
+  biomeId: 1
+  zoneIndex: 0
+  chunkIndex: 3
+  runOnStart: 0
+--- !u!114 &1161183959
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1161183957}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c13cbbe97bc0384fa439214194d4d50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Diagnostics.SystemDiagnosticsRunner
+  runSmokeCheckOnStart: 1
+  runQualityGatesAfterSmoke: 0
+  stressTestPrefab: {fileID: 0}
+  stressSpawnCount: 100
+--- !u!114 &1161183960
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1161183957}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9aebf624c2e532a44b9d5d1ca7d1b86f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Diagnostics.QualityGateRunner
+  runDeterministicGatesOnStart: 0
+  includePlayModePoolStress: 0
+  poolEnemyPrefab: {fileID: 0}
+  poolRecycleCount: 100
+--- !u!4 &1161183961
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1161183957}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1984,3 +2134,5 @@ SceneRoots:
   - {fileID: 500039}
   - {fileID: 500043}
   - {fileID: 500090}
+  - {fileID: 1161183961}
+  - {fileID: 931723959}

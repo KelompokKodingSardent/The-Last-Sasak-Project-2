@@ -1,12 +1,17 @@
 using UnityEngine;
-using TheLastSasak.Items.Artifact;
-using TheLastSasak.Player.Stats;
+using UnityEngine.Serialization;
 
+/// <summary>
+/// Thin facade over <see cref="DamageResolver"/> (T-33 AdapterWrap).
+/// Never applies HP directly — all paths forward to the resolver.
+/// </summary>
 public class CombatSystem : MonoBehaviour
 {
     public static CombatSystem Instance { get; private set; }
 
-    CombatResolver resolver;
+    [FormerlySerializedAs("resolver")]
+    [SerializeField] private DamageResolver damageResolver;
+
     int nextAttackId = 1;
 
     void Awake()
@@ -18,7 +23,11 @@ public class CombatSystem : MonoBehaviour
         }
 
         Instance = this;
-        resolver = GetComponent<CombatResolver>();
+        if (damageResolver == null)
+            damageResolver = GetComponent<DamageResolver>();
+
+        if (damageResolver == null)
+            damageResolver = DamageResolver.Instance;
     }
 
     void OnDestroy()
@@ -34,13 +43,14 @@ public class CombatSystem : MonoBehaviour
 
     public DamageResult ApplyDamage(IDamageable target, DamageInfo info)
     {
-        if (target == null)
+        DamageResolver resolver = GetResolver();
+        if (resolver == null)
+        {
+            Debug.LogError("[CombatSystem] DamageResolver missing — HP write blocked (§11.1).");
             return DamageResult.Ignored;
+        }
 
-        if (resolver != null)
-            return resolver.Resolve(target, info);
-
-        return target.TakeDamage(info);
+        return resolver.Resolve(target, info);
     }
 
     public DamageResult ApplyDamage(Collider targetCollider, DamageInfo info)
@@ -48,8 +58,14 @@ public class CombatSystem : MonoBehaviour
         if (targetCollider == null)
             return DamageResult.Ignored;
 
-        IDamageable damageable = targetCollider.GetComponentInParent<IDamageable>();
-        return ApplyDamage(damageable, info);
+        DamageResolver resolver = GetResolver();
+        if (resolver == null)
+        {
+            Debug.LogError("[CombatSystem] DamageResolver missing — HP write blocked (§11.1).");
+            return DamageResult.Ignored;
+        }
+
+        return resolver.Resolve(targetCollider, info);
     }
 
     public DamageResult ApplyDamage(GameObject targetObject, DamageInfo info)
@@ -57,7 +73,25 @@ public class CombatSystem : MonoBehaviour
         if (targetObject == null)
             return DamageResult.Ignored;
 
-        IDamageable damageable = targetObject.GetComponentInParent<IDamageable>();
-        return ApplyDamage(damageable, info);
+        DamageResolver resolver = GetResolver();
+        if (resolver == null)
+        {
+            Debug.LogError("[CombatSystem] DamageResolver missing — HP write blocked (§11.1).");
+            return DamageResult.Ignored;
+        }
+
+        return resolver.Resolve(targetObject, info);
+    }
+
+    private DamageResolver GetResolver()
+    {
+        if (damageResolver != null)
+            return damageResolver;
+
+        damageResolver = GetComponent<DamageResolver>();
+        if (damageResolver == null)
+            damageResolver = DamageResolver.Instance;
+
+        return damageResolver;
     }
 }

@@ -62,3 +62,9 @@ MonoBehaviour:
   armorMaterial: {fileID: 0}
   armorVisualId: Selubung_Selak_Gumi
   armorDescription: Selubung aspal yang memakan nyawa demi amarah mutlak.
+  armorSlot: 0
+  mainAffixCategory: 0
+  mainAffixValue: 0
+  isVerticalSliceBaseline: 0
+  hubOnlyEquipOwnership: 1
+  deferredBeyondVerticalSlice: 1

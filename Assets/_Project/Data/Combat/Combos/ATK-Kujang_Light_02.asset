@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 844cd58fefaf08240863024279a28984, type: 3}
+  m_Name: ATK-Kujang_Light_02
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Data.AttackComboSO
+  attackID: kujang_light_02
+  attackCategory: 0
+  totalActionDuration: 0.52
+  startupRange: {x: 0, y: 0.21153846}
+  activeRange: {x: 0.21153846, y: 0.53846157}
+  comboTransitionRange: {x: 0.45, y: 1}
+  cancelToDashRange: {x: 0.63076925, y: 1}
+  cancelToParryRange: {x: 0.63076925, y: 1}
+  damageMultiplier: 1
+  poiseMultiplier: 1
+  lungeDistance: 0.26
+  hitstopDuration: 0.045
+  traumaAmount: 0.65

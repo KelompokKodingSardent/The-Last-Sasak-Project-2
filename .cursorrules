@@ -17,3 +17,11 @@
    - Use built-in `TrailRenderer` for weapon slashes, `ParticleSystem` with emissive HDR materials for hit sparks/auras, `HitstopController` (0.04s `Time.timeScale` freeze), and `IsometricCameraShake` (Cinemachine).
 5. BATCH DATA GENERATION VIA EDITOR SCRIPTS:
    - Never create ScriptableObjects manually one-by-one via MCP. Always generate all `.asset` databases programmatically via idempotent `[MenuItem]` scripts in `Assets/Editor/`.
+
+   # Project Remake Execution Rules
+- ALWAYS read `OWNERSHIP_MAP.md` before writing or modifying any C# gameplay/core scripts.
+- NEVER read `_AI_AUDIT/` dump parts or `_AI_AUDIT.zip` unless explicitly instructed; read `AUDIT_FOR_AI.txt` for high-level structure and edit live scripts directly in `Assets/`.
+- NEVER read the entire `Re-make.md` at once. Only read the specific section or line range assigned to the current task.
+- Work strictly ONE task/system per chat session. Do not jump ahead to unrelated systems.
+- Never leave `// TODO`, stub methods, or placeholder logic. Every modified or new C# script must be complete and compile-ready.
+- After completing any task, update `REMAKE_TRACKER.md` and list all manual Unity Inspector/Scene wiring steps required.

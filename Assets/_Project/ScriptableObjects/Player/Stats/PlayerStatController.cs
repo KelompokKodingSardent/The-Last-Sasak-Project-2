@@ -113,7 +113,7 @@ namespace TheLastSasak.Player.Stats
 
         private void Start()
         {
-            if (_healthReceiver is Health healthComponent)
+            if (_healthReceiver is global::Health healthComponent)
             {
                 bool wasAtFullHealth = Mathf.Approximately(healthComponent.CurrentHealth, healthComponent.MaxHealth);
                 healthComponent.SyncInitialMaxHealth(FinalMaxHealth, fillCurrentToMax: wasAtFullHealth);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TheLastSasak.Data;
 using UnityEngine;
 
 public enum TelegraphShape
@@ -101,4 +102,107 @@ public class EnemyAttackPatternSO : ScriptableObject
     public EnemyAttackPatternSO chainFollowUpPattern;
     [Range(0f, 1f)] public float chainFollowUpChance = 0f;
     [Min(1)] public int chainRequiredPhase = 1;
+
+    // -------------------------------------------------------------------------
+    // Remake §20 attack pattern contract (T-19)
+    // -------------------------------------------------------------------------
+
+    [Header("Remake Attack Contract (§20 / §8)")]
+    [Tooltip("Threat class for Parry / Guard / Reflect resolution.")]
+    [SerializeField] private AttackThreatClass remakeThreatClass = AttackThreatClass.StandardParryableMelee;
+
+    [Tooltip("Multi-channel telegraph readability class (color is never sole cue).")]
+    [SerializeField] private TelegraphClass remakeTelegraphClass = TelegraphClass.Parryable;
+
+    [Tooltip("Geometric telegraph indicator shape for remake readability.")]
+    [SerializeField] private TelegraphShapeType remakeTelegraphShapeType = TelegraphShapeType.Cone;
+
+    [Tooltip("True when this pattern is a Vertical Slice Level 1 authored attack.")]
+    [SerializeField] private bool isVerticalSliceLevel1Pattern;
+
+    [Tooltip("Light knockback on valid hit (Acid Komodo Bite §20.1).")]
+    [SerializeField] private float lightKnockbackOnHit;
+
+    [Tooltip("Babirusa §20.2: Stun duration when charge collides with designated pillars.")]
+    [SerializeField] private float pillarCollisionStunSeconds;
+
+    [Tooltip("Concrete Orangutan §20.3: projectile is reflectable by Parry.")]
+    [SerializeField] private bool projectileReflectableByParry;
+
+    public AttackThreatClass RemakeThreatClass => remakeThreatClass;
+    public TelegraphClass RemakeTelegraphClass => remakeTelegraphClass;
+    public TelegraphShapeType RemakeTelegraphShapeType => remakeTelegraphShapeType;
+    public bool IsVerticalSliceLevel1Pattern => isVerticalSliceLevel1Pattern;
+    public float LightKnockbackOnHit => lightKnockbackOnHit;
+    public float PillarCollisionStunSeconds => pillarCollisionStunSeconds;
+    public bool ProjectileReflectableByParry => projectileReflectableByParry;
+
+    /// <summary>
+    /// Editor / generator write path for remake Level 1 attack patterns (§20.1–20.4).
+    /// Configures a single swing with the authored telegraph duration and remake threat/readability.
+    /// </summary>
+    public void EditorConfigureRemakeLevel1Pattern(
+        string name,
+        float authoredBaseDamage,
+        float telegraphDurationSeconds,
+        AttackDeliveryType delivery,
+        TelegraphShape legacyShape,
+        TelegraphShapeType shapeType,
+        AttackThreatClass threat,
+        TelegraphClass telegraphClass,
+        float rangeMeters,
+        float angleDegrees,
+        float widthMeters,
+        float knockback,
+        float pillarStunSeconds,
+        bool reflectableProjectile,
+        float minRange,
+        float maxRange,
+        float patternCooldown)
+    {
+        patternName = name;
+        baseDamage = authoredBaseDamage;
+        selectionWeight = 100;
+        cooldown = patternCooldown;
+        minTriggerRange = minRange;
+        maxTriggerRange = maxRange;
+        canBeParried = threat != AttackThreatClass.UnparryableAttack
+                       && threat != AttackThreatClass.EnvironmentalHazard;
+        remakeThreatClass = threat;
+        remakeTelegraphClass = telegraphClass;
+        remakeTelegraphShapeType = shapeType;
+        isVerticalSliceLevel1Pattern = true;
+        lightKnockbackOnHit = Mathf.Max(0f, knockback);
+        pillarCollisionStunSeconds = Mathf.Max(0f, pillarStunSeconds);
+        projectileReflectableByParry = reflectableProjectile;
+
+        if (swings == null)
+            swings = new List<AttackSwingStep>();
+        swings.Clear();
+
+        var step = new AttackSwingStep
+        {
+            deliveryType = delivery,
+            telegraphDuration = telegraphDurationSeconds,
+            startupDuration = 0.10f,
+            executionDuration = 0.12f,
+            recoveryDuration = 0.30f,
+            telegraphShape = legacyShape,
+            range = rangeMeters,
+            angle = angleDegrees,
+            width = widthMeters,
+            damageMultiplier = 1f,
+            staggerDamage = authoredBaseDamage,
+            lungeDistance = delivery == AttackDeliveryType.Melee ? 0.55f : 0f,
+            lungeDuration = 0.10f,
+            lockRotationOnStartup = true,
+            projectileCount = delivery == AttackDeliveryType.Projectile ? 1 : 1,
+            projectileSpreadAngle = 0f,
+            zoneRadius = 0f,
+            zonePersistDuration = 0f,
+            trackPlayerDuringTelegraph = delivery == AttackDeliveryType.Projectile
+        };
+
+        swings.Add(step);
+    }
 }

@@ -1,0 +1,284 @@
+using System;
+using UnityEngine;
+using TheLastSasak.Data;
+
+namespace TheLastSasak.Combat
+{
+    /// <summary>
+    /// Serializable element-pair scaling for Disorder explosions (Re-make §16.3).
+    /// Damage, radius, and scaling live in explicit data — not hardcoded in resolvers.
+    /// </summary>
+    [Serializable]
+    public struct DisorderElementPairScaling
+    {
+        [Tooltip("First participating Mark element (order-insensitive with ElementB).")]
+        public AnomalyElement ElementA;
+
+        [Tooltip("Second participating Mark element (the incoming different element).")]
+        public AnomalyElement ElementB;
+
+        [Tooltip("Flat Disorder area damage applied at step 6 of §16.3.")]
+        public float FlatAreaDamage;
+
+        [Tooltip("Multiplier applied on top of FlatAreaDamage (1 = baseline).")]
+        public float DamageMultiplier;
+
+        public bool Matches(AnomalyElement a, AnomalyElement b)
+        {
+            if (ElementA == AnomalyElement.None || ElementB == AnomalyElement.None)
+                return false;
+            return (ElementA == a && ElementB == b) || (ElementA == b && ElementB == a);
+        }
+
+        public float ComputeAreaDamage()
+        {
+            float mult = DamageMultiplier <= 0f ? 1f : DamageMultiplier;
+            return Mathf.Max(0f, FlatAreaDamage * mult);
+        }
+    }
+
+    /// <summary>
+    /// Disorder resolution + explosion data contract (Re-make §16.1 / §16.3 / T-17).
+    /// Owns Mark capacity, Mark duration baseline, Lockout, explosion radius, pair scaling,
+    /// and the locked resolution order. Runtime execution belongs to DisorderResolver (T-62).
+    /// Runtime mutable state must not be stored on this shared asset (§46.4).
+    /// </summary>
+    [CreateAssetMenu(fileName = "Disorder_", menuName = "The Last Sasak/Combat/Disorder Definition")]
+    public class DisorderDefinitionSO : ScriptableObject
+    {
+        public const int RemakeMaxMarksPerTarget = CombatTaxonomy.AnomalyMaxMarksPerTarget;
+        public const float RemakeMarkDurationSeconds = CombatTaxonomy.AnomalyMarkDurationSeconds;
+        public const float RemakeLockoutSeconds = CombatTaxonomy.DisorderLockoutSeconds;
+        public const float RemakeExplosionRadiusMeters = CombatTaxonomy.DisorderExplosionRadiusMeters;
+        public const bool RemakeSpreadsNewMarks = CombatTaxonomy.DisorderSpreadsNewMarks;
+
+        /// <summary>
+        /// Baseline flat area damage used when a pair has no authored override.
+        /// Spec requires the field in data; tune in Vertical Slice playtests.
+        /// </summary>
+        public const float RemakeBaselineFlatAreaDamage = 25f;
+
+        [Header("Identity")]
+        [SerializeField] private string disorderId = "disorder.vs.baseline";
+        [SerializeField] private string displayName = "Disorder — Vertical Slice Baseline";
+        [TextArea(2, 4)]
+        [SerializeField] private string description =
+            "Different-element Mark collision: consume both Marks, explode, lock out, continue independent DoTs (§16.3).";
+
+        [Header("Mark Rules (§16.1)")]
+        [Tooltip("Each target may hold a maximum of one active Anomaly Mark.")]
+        [SerializeField] private int maxMarksPerTarget = RemakeMaxMarksPerTarget;
+
+        [Tooltip("Baseline Mark duration in seconds.")]
+        [SerializeField] private float markDurationSeconds = RemakeMarkDurationSeconds;
+
+        [Header("Disorder Explosion (§16.3)")]
+        [Tooltip("Baseline explosion radius in meters.")]
+        [SerializeField] private float explosionRadiusMeters = RemakeExplosionRadiusMeters;
+
+        [Tooltip("Disorder Lockout applied to the target after a Disorder trigger.")]
+        [SerializeField] private float lockoutSeconds = RemakeLockoutSeconds;
+
+        [Tooltip("Flat area damage used when no element-pair override matches.")]
+        [SerializeField] private float baselineFlatAreaDamage = RemakeBaselineFlatAreaDamage;
+
+        [Tooltip("§16.3: Disorder explosions must not automatically spread new Marks.")]
+        [SerializeField] private bool spreadsNewMarks = RemakeSpreadsNewMarks;
+
+        [Tooltip("True when independently scheduled DoTs continue after Disorder (§16.3 step 8).")]
+        [SerializeField] private bool continueIndependentDotEffects = true;
+
+        [Tooltip("Both participating Marks are consumed when elements differ (§16.1 / §16.3).")]
+        [SerializeField] private bool consumeBothMarksOnDisorder = true;
+
+        [Header("Element-Pair Scaling")]
+        [SerializeField] private DisorderElementPairScaling[] elementPairScalings = Array.Empty<DisorderElementPairScaling>();
+
+        [Header("Locked Resolution Order (§16.3)")]
+        [Tooltip("Authoritative step sequence. Generator restores the locked §16.3 order.")]
+        [SerializeField] private DisorderResolutionStep[] resolutionOrder = CreateCanonicalResolutionOrder();
+
+        [Tooltip("True for the Vertical Slice Disorder definition generated by T-17.")]
+        [SerializeField] private bool isVerticalSliceBaseline = true;
+
+        public string DisorderId => disorderId;
+        public string DisplayName => displayName;
+        public string Description => description;
+        public int MaxMarksPerTarget => maxMarksPerTarget;
+        public float MarkDurationSeconds => markDurationSeconds;
+        public float ExplosionRadiusMeters => explosionRadiusMeters;
+        public float LockoutSeconds => lockoutSeconds;
+        public float BaselineFlatAreaDamage => baselineFlatAreaDamage;
+        public bool SpreadsNewMarks => spreadsNewMarks;
+        public bool ContinueIndependentDotEffects => continueIndependentDotEffects;
+        public bool ConsumeBothMarksOnDisorder => consumeBothMarksOnDisorder;
+        public DisorderElementPairScaling[] ElementPairScalings => elementPairScalings;
+        public DisorderResolutionStep[] ResolutionOrder => resolutionOrder;
+        public bool IsVerticalSliceBaseline => isVerticalSliceBaseline;
+
+        /// <summary>Canonical locked §16.3 step sequence (8 steps).</summary>
+        public static DisorderResolutionStep[] CreateCanonicalResolutionOrder()
+        {
+            return new[]
+            {
+                DisorderResolutionStep.ResolveIncomingDirectHpDamage,
+                DisorderResolutionStep.InspectExistingMark,
+                DisorderResolutionStep.RefreshMarkIfSameElement,
+                DisorderResolutionStep.ConsumeMarksIfDifferentElement,
+                DisorderResolutionStep.TriggerDisorder,
+                DisorderResolutionStep.ApplyDisorderAreaDamage,
+                DisorderResolutionStep.StartDisorderLockout,
+                DisorderResolutionStep.ContinueIndependentDotEffects
+            };
+        }
+
+        /// <summary>True when the authored resolution order matches the locked §16.3 sequence.</summary>
+        public bool HasCanonicalResolutionOrder()
+        {
+            DisorderResolutionStep[] canonical = CreateCanonicalResolutionOrder();
+            if (resolutionOrder == null || resolutionOrder.Length != canonical.Length)
+                return false;
+            for (int i = 0; i < canonical.Length; i++)
+            {
+                if (resolutionOrder[i] != canonical[i])
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Resolves Disorder area damage for a participating element pair.
+        /// Falls back to <see cref="BaselineFlatAreaDamage"/> when no pair override matches.
+        /// </summary>
+        public float ResolveAreaDamage(AnomalyElement existingMark, AnomalyElement incomingElement)
+        {
+            if (elementPairScalings != null)
+            {
+                for (int i = 0; i < elementPairScalings.Length; i++)
+                {
+                    if (elementPairScalings[i].Matches(existingMark, incomingElement))
+                        return elementPairScalings[i].ComputeAreaDamage();
+                }
+            }
+
+            return Mathf.Max(0f, baselineFlatAreaDamage);
+        }
+
+        /// <summary>
+        /// Evaluates whether applying <paramref name="incomingElement"/> to a target already
+        /// holding <paramref name="existingMark"/> should trigger Disorder (§16.1).
+        /// </summary>
+        public bool ShouldTriggerDisorder(AnomalyElement existingMark, AnomalyElement incomingElement)
+        {
+            return AnomalyDefinitionSO.WouldTriggerDisorder(existingMark, incomingElement);
+        }
+
+        /// <summary>§16.3 lock: explosions never auto-spread Marks in the current implementation.</summary>
+        public bool AllowsRecursiveMarkSpread => spreadsNewMarks && RemakeSpreadsNewMarks;
+
+        // -------------------------------------------------------------------------
+        // Editor write path
+        // -------------------------------------------------------------------------
+
+        /// <summary>Editor / generator write path for remake Vertical Slice Disorder baseline.</summary>
+        public void EditorConfigureRemakeBaseline(
+            string id,
+            string name,
+            string desc,
+            DisorderElementPairScaling[] pairScalings)
+        {
+            disorderId = NormalizeId(id);
+            displayName = name;
+            description = desc;
+            maxMarksPerTarget = RemakeMaxMarksPerTarget;
+            markDurationSeconds = RemakeMarkDurationSeconds;
+            explosionRadiusMeters = RemakeExplosionRadiusMeters;
+            lockoutSeconds = RemakeLockoutSeconds;
+            baselineFlatAreaDamage = RemakeBaselineFlatAreaDamage;
+            spreadsNewMarks = RemakeSpreadsNewMarks;
+            continueIndependentDotEffects = true;
+            consumeBothMarksOnDisorder = true;
+            resolutionOrder = CreateCanonicalResolutionOrder();
+            elementPairScalings = pairScalings ?? Array.Empty<DisorderElementPairScaling>();
+            isVerticalSliceBaseline = true;
+        }
+
+        /// <summary>Builds default pair rows for every unique unordered VS element pair.</summary>
+        public static DisorderElementPairScaling[] CreateDefaultVerticalSlicePairScalings()
+        {
+            AnomalyElement[] elements =
+            {
+                AnomalyElement.Bara,
+                AnomalyElement.Petir,
+                AnomalyElement.Belerang,
+                AnomalyElement.TirtaSuci
+            };
+
+            var list = new System.Collections.Generic.List<DisorderElementPairScaling>(6);
+            for (int i = 0; i < elements.Length; i++)
+            {
+                for (int j = i + 1; j < elements.Length; j++)
+                {
+                    list.Add(new DisorderElementPairScaling
+                    {
+                        ElementA = elements[i],
+                        ElementB = elements[j],
+                        FlatAreaDamage = RemakeBaselineFlatAreaDamage,
+                        DamageMultiplier = 1f
+                    });
+                }
+            }
+
+            return list.ToArray();
+        }
+
+        private static string NormalizeId(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                return string.Empty;
+            return id.Trim().ToLowerInvariant().Replace(' ', '.');
+        }
+
+        private void OnValidate()
+        {
+            if (!string.IsNullOrEmpty(disorderId))
+                disorderId = NormalizeId(disorderId);
+
+            maxMarksPerTarget = Mathf.Max(1, maxMarksPerTarget);
+            markDurationSeconds = Mathf.Max(0f, markDurationSeconds);
+            explosionRadiusMeters = Mathf.Max(0f, explosionRadiusMeters);
+            lockoutSeconds = Mathf.Max(0f, lockoutSeconds);
+            baselineFlatAreaDamage = Mathf.Max(0f, baselineFlatAreaDamage);
+
+            if (isVerticalSliceBaseline)
+            {
+                maxMarksPerTarget = RemakeMaxMarksPerTarget;
+                markDurationSeconds = RemakeMarkDurationSeconds;
+                explosionRadiusMeters = RemakeExplosionRadiusMeters;
+                lockoutSeconds = RemakeLockoutSeconds;
+                spreadsNewMarks = RemakeSpreadsNewMarks;
+                continueIndependentDotEffects = true;
+                consumeBothMarksOnDisorder = true;
+
+                if (!HasCanonicalResolutionOrder())
+                    resolutionOrder = CreateCanonicalResolutionOrder();
+            }
+
+            if (spreadsNewMarks)
+            {
+                Debug.LogWarning(
+                    $"[{nameof(DisorderDefinitionSO)}] '{name}' Disorder must not auto-spread Marks (§16.3). Forcing false.",
+                    this);
+                spreadsNewMarks = false;
+            }
+
+            if (maxMarksPerTarget != RemakeMaxMarksPerTarget && isVerticalSliceBaseline)
+            {
+                Debug.LogWarning(
+                    $"[{nameof(DisorderDefinitionSO)}] '{name}' maxMarksPerTarget must be {RemakeMaxMarksPerTarget} (§16.1).",
+                    this);
+                maxMarksPerTarget = RemakeMaxMarksPerTarget;
+            }
+        }
+    }
+}

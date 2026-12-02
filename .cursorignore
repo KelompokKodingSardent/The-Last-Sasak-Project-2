@@ -1,14 +1,8 @@
+# Hindari agent membaca duplikasi dump & backup besar
+_AI_AUDIT/
+_AI_AUDIT.zip
+_phase0_backup_*/
 Library/
 Temp/
-Logs/
 Obj/
-Build/
-Builds/
-UserSettings/
-MemoryCaptures/
-*.meta
-*.csproj
-*.sln
-*.unity
-*.prefab
-*.asset
+Logs/

@@ -77,3 +77,13 @@ MonoBehaviour:
   StaggerGrowthPerBreak: 0.2
   BossStages: []
   AttackPatterns: []
+  remakeRosterArchetype: 0
+  maxPoise: 0
+  isVerticalSliceLevel1Roster: 0
+  deferredBeyondVerticalSlice: 1
+  remakeRoleSummary: 
+  resistsOrdinaryHitstunWhilePoiseAboveZero: 0
+  remakeBossPatterns: []
+  remakePhase2HpThresholdNormalized: 0.5
+  remakeTargetDurationMinSeconds: 90
+  remakeTargetDurationMaxSeconds: 150

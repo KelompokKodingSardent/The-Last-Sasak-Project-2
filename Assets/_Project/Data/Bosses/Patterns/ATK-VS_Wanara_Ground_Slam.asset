@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6e219856d2c18f46ad1daf8b73c0910, type: 3}
+  m_Name: ATK-VS_Wanara_Ground_Slam
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Enemy.BossPatternSO
+  patternId: atk.vs.wanara.ground.slam
+  displayName: Wanara Ground Slam
+  patternKind: 1
+  description: "Unparryable expanding radial shockwave. Evade via Dash through the
+    ring interior or leave the collision path. Damage resolves only during the collision
+    window (\xA721.3)."
+  isVerticalSliceBaseline: 1
+  threatClass: 3
+  telegraphClass: 2
+  telegraphShape: 3
+  collisionShape: 1
+  minBossPhase: 1
+  maxBossPhase: 99
+  requiresHpBelowNormalized: 0
+  telegraphDuration: 0.75
+  activeDuration: 1.5
+  recoveryDuration: 0.4
+  damage: 18
+  damageWindow: 0.15
+  maxRadius: 12
+  ringThickness: 1.2
+  waveExpansionSpeed: 8
+  waveOriginOffset: {x: 0, y: 0, z: 0}
+  sweepArcDegrees: 180
+  sweepRangeMeters: 4.5
+  recoveryIncludesExhaustedRoar: 1
+  punishDoesNotConsumeAttackToken: 1
+  comboSteps: []

@@ -63,3 +63,9 @@ MonoBehaviour:
   armorMaterial: {fileID: 0}
   armorVisualId: Mahkota_Ksatria_Sasak
   armorDescription: Mahkota tipis ksatria yang menukar zirah dengan keberanian.
+  armorSlot: 0
+  mainAffixCategory: 0
+  mainAffixValue: 0
+  isVerticalSliceBaseline: 0
+  hubOnlyEquipOwnership: 1
+  deferredBeyondVerticalSlice: 1

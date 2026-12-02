@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using TMPro;
-using UnityEngine;
+using TheLastSasak.Data;
 using TheLastSasak.Items.Artifact;
 using TheLastSasak.Items.Definitions;
 using TheLastSasak.Items.Equipment;
 using TheLastSasak.Items.Inventory;
 using TheLastSasak.UI.Equipment;
+using UnityEngine;
 using PlayerInventory = TheLastSasak.Items.Inventory.Inventory;
 
 namespace TheLastSasak.UI.Inventory
@@ -194,7 +195,7 @@ namespace TheLastSasak.UI.Inventory
                     return true;
                 }
 
-                if (item is ArmorDefinitionSO armor && equipmentController.EquippedArmor == armor)
+                if (item is ArmorDefinitionSO armor && equipmentController.State.IsArmorEquipped(armor))
                 {
                     return true;
                 }
@@ -207,14 +208,45 @@ namespace TheLastSasak.UI.Inventory
 
             return false;
         }
-public void Bind(PlayerInventory targetInventory)
-{
-    if (inventory == targetInventory) return;
-    if (isActiveAndEnabled && inventory != null) inventory.OnInventoryChanged -= RefreshGrid;
-    inventory = targetInventory;
-    if (isActiveAndEnabled && inventory != null) inventory.OnInventoryChanged += RefreshGrid;
-    RefreshGrid();
-}
+        public void Bind(PlayerInventory targetInventory)
+        {
+            if (inventory == targetInventory)
+                return;
+            if (isActiveAndEnabled && inventory != null)
+                inventory.OnInventoryChanged -= RefreshGrid;
+            inventory = targetInventory;
+            if (isActiveAndEnabled && inventory != null)
+                inventory.OnInventoryChanged += RefreshGrid;
+            RefreshGrid();
+        }
 
+        /// <summary>
+        /// Hub equip path (§14 / §15 / T-112). Armor goes to its declared slot; artifacts auto-slot.
+        /// In-run armor swaps are rejected by <see cref="EquipmentController.AllowArmorModification"/>.
+        /// </summary>
+        public bool TryEquipSelectedItem()
+        {
+            if (_selectedItem == null)
+                return false;
+
+            if (_selectedItem is WeaponDefinitionSO weapon && equipmentController != null)
+            {
+                WeaponSlotType slot = equipmentController.State.WeaponSlot1 == null
+                    ? WeaponSlotType.Slot1
+                    : WeaponSlotType.Slot2;
+                return equipmentController.TryEquipWeapon(slot, weapon);
+            }
+
+            if (_selectedItem is ArmorDefinitionSO armor && equipmentController != null)
+            {
+                ArmorSlot slot = armor.ArmorSlot != ArmorSlot.None ? armor.ArmorSlot : ArmorSlot.Chest;
+                return equipmentController.TryEquipArmorSlot(slot, armor);
+            }
+
+            if (_selectedItem is ArtifactDefinitionSO artifact && artifactController != null)
+                return artifactController.TryEquipArtifactAuto(artifact);
+
+            return false;
+        }
     }
 }

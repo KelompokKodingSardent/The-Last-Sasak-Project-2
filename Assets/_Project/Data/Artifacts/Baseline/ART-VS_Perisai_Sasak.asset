@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a707c3e773408f41926e2efd928b152, type: 3}
+  m_Name: ART-VS_Perisai_Sasak
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.ArtifactDefinitionSO
+  itemId: art.vs.perisai.sasak
+  displayName: Perisai Sasak
+  description: "Temporary protective shield: 35 Shield HP for 4.0s. Absorbs eligible
+    damage before HP; does not grant invulnerability (\xA715.3 / \xA711.7)."
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers: []
+  culturalOrigin: Lombok / Vertical Slice
+  rarity: 2
+  trigger: Active Artifact (explicit activation)
+  effectDescription: "Temporary protective shield: 35 Shield HP for 4.0s. Absorbs
+    eligible damage before HP; does not grant invulnerability (\xA715.3 / \xA711.7)."
+  effectValue: 35
+  duration: 4
+  cooldown: 18
+  stackCap: 1
+  bossRule: "Shield follows \xA711.7 \u2014 no invulnerability, no auto status clear."
+  synergyIds: []
+  antiSynergyIds: []
+  source: Vertical Slice Active Artifact slot
+  visualDesign: Perisai Sasak shield aura (M_Blue_Interactable / combat VFX)
+  loreId: L-ART-VS-PerisaiSasak
+  flavorText: "Perisai anyaman sementara \u2014 menyerap pukulan sebelum darah, lalu
+    lenyap bersama waktunya."
+  passiveDescription: "Temporary protective shield: 35 Shield HP for 4.0s. Absorbs
+    eligible damage before HP; does not grant invulnerability (\xA715.3 / \xA711.7)."
+  artifactVisual: {fileID: 0}
+  activeKind: 2
+  aoeRadiusMeters: 0
+  aoeHpDamage: 0
+  ordinaryEnemyStopSeconds: 0
+  eliteBossPoiseDamage: 0
+  grantsFreeBossStun: 0
+  shieldHp: 35
+  isVerticalSliceBaseline: 1
+  deferredBeyondVerticalSlice: 0
+  usesExplicitActivationState: 1

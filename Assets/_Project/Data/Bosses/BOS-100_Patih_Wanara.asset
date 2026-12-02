@@ -12,40 +12,44 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eb11c5288c282964d9073c2dfb0ef7ac, type: 3}
   m_Name: BOS-100_Patih_Wanara
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinitionSO
-  designId: BOS-100
-  englishName: The Corrupted Alpha
+  designId: bos.vs.patih.wanara
+  englishName: Patih Wanara
   levelIndex: 1
-  areaName: Hutan Kesultanan
+  areaName: "Vertical Slice \u2014 Level 1"
   tier: 3
   role: 7
-  hpMultiplier: 15
-  damageMultiplier: 3.5
-  attackPattern: Breaks wooden pillars; AoE slam telegraphs
-  telegraph: Pillar break zones + slam circles
+  hpMultiplier: 1
+  damageMultiplier: 1
+  attackPattern: "Ground Slam (Unparryable expanding ring) \xB7 Triple Claw (parryable;
+    Claw3 cinematic) \xB7 Pillar Sweep (Phase 2 Unparryable 180\xB0)"
+  telegraph: "Unparryable deep-red ring \xB7 Parryable orange-gold claws \xB7 Claw3
+    bright-gold resonance ring \xB7 P2 Unparryable teak arc"
   weakness: Backstab post-slam
   resistance: Frontal pressure
   immunities: 
   dropTableId: DRP-B01
   loreId: L-BOS-100
-  designNote: The Corrupted Alpha
-  title: The Corrupted Alpha
+  designNote: "Level 1 Boss \u2014 \xA721 patterns + \xA711.4 Phase 2 @ 50% HP."
+  title: Patih Wanara
   phaseCount: 2
-  phase1Desc: 'P1: Breaks wooden pillars and controls courtyard LoS.'
-  phase2Desc: 'P2 at 50% HP: Summons 2 ENM-101 + frequent AoE Slam.'
+  phase1Desc: "Phase 1 \u2014 Ground Slam + Triple Claw (both phases). Target duration
+    90\u2013150s (\xA721.1)."
+  phase2Desc: "Phase 2 @ 50% Max HP (\xA711.4 gate) \u2014 Pillar Sweep Unparryable
+    unlocked; damage disabled during transition."
   phase3Desc: 
-  enrageTimer: 300
-  targetCombatSeconds: 180
-  mainReward: DRP-B01
+  enrageTimer: 0
+  targetCombatSeconds: 120
+  mainReward: Zone clear / Benang Takdir progress
   DisplayName: Patih Wanara
   Archetype: 8
-  MaxHealth: 750
+  MaxHealth: 1400
   MoveSpeed: 3.2
   DetectRange: 12
   AttackRange: 3.2
-  AttackDamage: 28
+  AttackDamage: 20
   AttackCooldown: 1.2
   ExpReward: 250
-  SoulsReward: 100
+  SoulsReward: 35
   Attack: {fileID: 0}
   IdealCombatDistance: 2.4
   SpacingTolerance: 0.45
@@ -75,5 +79,28 @@ MonoBehaviour:
   FrontalGuardAngle: 110
   IsEliteOrBoss: 1
   StaggerGrowthPerBreak: 0.2
-  BossStages: []
+  BossStages:
+  - stageName: "Phase 2 \u2014 Pillar Sweep Unlocked"
+    hpThresholdNormalized: 0.5
+    staggerBreaksRequired: 0
+    moveSpeedMultiplier: 1.05
+    cooldownMultiplier: 0.9
+    decisionDelayMultiplier: 0.85
+    damageMultiplier: 1
+    stageTransitionPattern: {fileID: 0}
+    unlockedPatterns: []
   AttackPatterns: []
+  remakeRosterArchetype: 4
+  maxPoise: 0
+  isVerticalSliceLevel1Roster: 1
+  deferredBeyondVerticalSlice: 0
+  remakeRoleSummary: "Level 1 Boss \u2014 \xA721 patterns + \xA711.4 Phase 2 @ 50%
+    HP."
+  resistsOrdinaryHitstunWhilePoiseAboveZero: 0
+  remakeBossPatterns:
+  - {fileID: 11400000, guid: 3cf7fa1683f631b4c9185f2963e84236, type: 2}
+  - {fileID: 11400000, guid: e4fbe5127d361b046929980070948ab2, type: 2}
+  - {fileID: 11400000, guid: 5f13ce67ddf42a940802b48b1a261cc8, type: 2}
+  remakePhase2HpThresholdNormalized: 0.5
+  remakeTargetDurationMinSeconds: 90
+  remakeTargetDurationMaxSeconds: 150

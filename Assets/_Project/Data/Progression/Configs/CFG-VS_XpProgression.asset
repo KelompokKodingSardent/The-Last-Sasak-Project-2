@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa4b4fca04a63424492390c573499fe1, type: 3}
+  m_Name: CFG-VS_XpProgression
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Progression.XpProgressionConfigSO
+  xpBase: 50
+  xpPerLevel: 25
+  zoneITargetXp: 280
+  zoneIIAdditionalXp: 700
+  zoneIICumulativeXp: 980
+  zoneIIIAdditionalXp: 580
+  bossEntryCumulativeXp: 1560
+  bossXpAwardedOnlyAfterDefeat: 1
+  xpGemHardCap: 150
+  xpGemMergeThreshold: 120
+  overflowMergePreservesIntegerAccuracy: 1
+  isVerticalSliceBaseline: 1

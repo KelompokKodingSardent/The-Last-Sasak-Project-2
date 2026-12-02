@@ -39,6 +39,16 @@ MonoBehaviour:
   flavorText: Kuku harimau tersembunyi yang merobek nadi dalam sekejap.
   comboChain: []
   animatorOverride: {fileID: 0}
+  basePoiseDamage: 0
+  attackAngleDegrees: 90
+  comboHitCount: 0
+  totalComboDuration: 0
+  remakeComboChain: []
+  finisherKind: 0
+  finisherProjectileRange: 0
+  finisherAoERadius: 0
+  isVerticalSliceWeapon: 0
+  deferredBeyondVerticalSlice: 1
   weaponVisualId: Karambit
   weaponDescription: Kuku harimau tersembunyi yang merobek nadi dalam sekejap.
   baseModifiers:

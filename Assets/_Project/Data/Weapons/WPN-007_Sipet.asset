@@ -39,6 +39,16 @@ MonoBehaviour:
   flavorText: Senjata pusaka rimba Borneo; satu goresan getah ipu berarti akhir perjalanan.
   comboChain: []
   animatorOverride: {fileID: 0}
+  basePoiseDamage: 0
+  attackAngleDegrees: 90
+  comboHitCount: 0
+  totalComboDuration: 0
+  remakeComboChain: []
+  finisherKind: 0
+  finisherProjectileRange: 0
+  finisherAoERadius: 0
+  isVerticalSliceWeapon: 0
+  deferredBeyondVerticalSlice: 1
   weaponVisualId: Sipet
   weaponDescription: Senjata pusaka rimba Borneo; satu goresan getah ipu berarti
     akhir perjalanan.

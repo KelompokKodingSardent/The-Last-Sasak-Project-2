@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01ecc0a414141c749bf483bfd3e84114, type: 3}
+  m_Name: EVO-VS_Kujang_Kawah_Merah
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Progression.WeaponEvolutionDefinitionSO
+  evolutionId: evo.vs.kujang.kawah.merah
+  displayName: Kujang Kawah Merah
+  description: "Kujang Lv.7 + Jampi Bara Tambora at an authorized Evolution Altar
+    (\xA726.1\u201326.2)."
+  effectSummary: Weapon attacks leave explosive lava fractures.
+  requiredWeaponId: wpn-015
+  requiredWeaponType: 7
+  requiredWeaponLevel: 7
+  requiredJampi: {fileID: 11400000, guid: b8aa8d82abd1f0e4e81f73020c10d4f1, type: 2}
+  requiredJampiId: jmp.vs.bara.tambora
+  effectKind: 2
+  effectPrimaryValue: 32
+  effectSecondaryValue: 2.5
+  guaranteedDraftSites: 0100000002000000
+  enablesGuaranteedJampiDraft: 1
+  isVerticalSliceBaseline: 1

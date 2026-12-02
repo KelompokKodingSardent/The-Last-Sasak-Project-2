@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a707c3e773408f41926e2efd928b152, type: 3}
+  m_Name: ART-VS_Gendang_Beleq
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.ArtifactDefinitionSO
+  itemId: art.vs.gendang.beleq
+  displayName: Gendang Beleq
+  description: "Sound-wave explosion: 5.5m radius, 45 HP damage, 2.5s ordinary-enemy
+    stop, 90 Elite/Boss Poise damage. Does not auto-grant free Boss Stun (\xA715.2)."
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers: []
+  culturalOrigin: Lombok / Vertical Slice
+  rarity: 2
+  trigger: Active Artifact (explicit activation)
+  effectDescription: "Sound-wave explosion: 5.5m radius, 45 HP damage, 2.5s ordinary-enemy
+    stop, 90 Elite/Boss Poise damage. Does not auto-grant free Boss Stun (\xA715.2)."
+  effectValue: 45
+  duration: 2.5
+  cooldown: 14
+  stackCap: 1
+  bossRule: "Poise damage only \u2014 never free Boss Stun (\xA715.2)."
+  synergyIds: []
+  antiSynergyIds: []
+  source: Vertical Slice Active Artifact slot
+  visualDesign: Gendang Beleq sound-wave ring (M_Yellow_Item / combat VFX)
+  loreId: L-ART-VS-GendangBeleq
+  flavorText: "Dentum gendang perang yang menggelombang \u2014 menghentikan gerombolan,
+    mengguncang poise elite."
+  passiveDescription: "Sound-wave explosion: 5.5m radius, 45 HP damage, 2.5s ordinary-enemy
+    stop, 90 Elite/Boss Poise damage. Does not auto-grant free Boss Stun (\xA715.2)."
+  artifactVisual: {fileID: 0}
+  activeKind: 1
+  aoeRadiusMeters: 5.5
+  aoeHpDamage: 45
+  ordinaryEnemyStopSeconds: 2.5
+  eliteBossPoiseDamage: 90
+  grantsFreeBossStun: 0
+  shieldHp: 0
+  isVerticalSliceBaseline: 1
+  deferredBeyondVerticalSlice: 0
+  usesExplicitActivationState: 1

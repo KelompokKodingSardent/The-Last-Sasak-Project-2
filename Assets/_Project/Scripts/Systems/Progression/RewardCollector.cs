@@ -1,6 +1,13 @@
 using System.Collections.Generic;
+using TheLastSasak.Data;
+using TheLastSasak.Systems.Progression;
 using UnityEngine;
 
+/// <summary>
+/// Death → XP gem / Dinar / Elite Stamp payout authority for non-loot-table enemies (T-90 / T-94).
+/// Boss XP gems spawn only after Boss defeat (§28.2).
+/// Elite Stamp acquisition routes through <see cref="LootEconomyManager"/> (§25.3).
+/// </summary>
 public class RewardCollector : MonoBehaviour
 {
     private struct ClaimedDeathKey : System.IEquatable<ClaimedDeathKey>
@@ -37,6 +44,7 @@ public class RewardCollector : MonoBehaviour
     private void HandleRunStarted(RunId runId, string sceneName)
     {
         _claimedDeaths.Clear();
+        ExperienceSystem.Instance?.LockBossXpAwardsForNewRun();
     }
 
     private void HandleEntityDied(Health health)
@@ -47,24 +55,80 @@ public class RewardCollector : MonoBehaviour
         ClaimedDeathKey key = new ClaimedDeathKey(health.GetInstanceID(), health.CurrentLeaseId.Value);
         if (!_claimedDeaths.Add(key))
         {
-            // Kematian instance & lease ini sudah pernah diproses; cegah double-payout
+            // Already processed for this instance + lease — prevent double payout.
             return;
         }
 
-        // Jika musuh memakai komponen RewardCollector domain Loot, delegasikan sepenuhnya ke sana
+        // EndlessArena WaveDirector owns kill payouts when its death relay is present.
+        if (health.GetComponent<WaveEnemyDeathRelay>() != null)
+            return;
+
+        // Domain loot RewardCollector owns drop tables when present.
         var itemLootReward = health.GetComponent<TheLastSasak.Items.Loot.RewardCollector>();
         if (itemLootReward != null)
         {
             GameObject player = GameObject.FindGameObjectWithTag("Player");
             itemLootReward.DistributeRewards(player);
+            TryEliteStamp(health);
             return;
         }
 
         EnemyBrain brain = health.GetComponent<EnemyBrain>();
-        int exp = brain != null && brain.Definition != null ? brain.Definition.ExpReward : 10;
-        int souls = brain != null && brain.Definition != null ? brain.Definition.SoulsReward : 1;
+        EnemyDefinitionSO definition = brain != null ? brain.Definition : null;
 
-        ExperienceSystem.Instance?.Add(exp);
-        CurrencyWallet.Instance?.Add(souls);
+        int exp = definition != null ? Mathf.Max(0, definition.ExpReward) : 10;
+        int dinar = definition != null ? Mathf.Max(0, definition.DinarReward) : 1;
+        bool isBoss = IsBossEnemy(brain, definition);
+
+        Vector3 dropPos = health.transform.position;
+
+        ExperienceSystem xp = ExperienceSystem.Instance;
+        if (xp != null)
+            xp.TryAwardEnemyXp(dropPos + Vector3.left * 0.4f, exp, isBoss);
+
+        CurrencyWallet.Instance?.AddGuaranteed(dinar);
+
+        TryEliteStamp(health, definition, dropPos);
+    }
+
+    static void TryEliteStamp(Health health)
+    {
+        if (health == null)
+            return;
+
+        EnemyBrain brain = health.GetComponent<EnemyBrain>();
+        EnemyDefinitionSO definition = brain != null ? brain.Definition : null;
+        TryEliteStamp(health, definition, health.transform.position);
+    }
+
+    static void TryEliteStamp(Health health, EnemyDefinitionSO definition, Vector3 dropPos)
+    {
+        LootEconomyManager loot = LootEconomyManager.Instance != null
+            ? LootEconomyManager.Instance
+            : Object.FindFirstObjectByType<LootEconomyManager>();
+        loot?.TryProcessEliteDeathReward(health, definition, dropPos + Vector3.right * 0.35f);
+    }
+
+    static bool IsBossEnemy(EnemyBrain brain, EnemyDefinitionSO definition)
+    {
+        if (definition != null)
+        {
+            if (definition.Archetype == EnemyArchetype.Boss)
+                return true;
+            if (definition.RemakeRosterArchetype == EnemyRosterArchetype.Boss)
+                return true;
+            if (definition.IsEliteOrBoss && definition.Tier == EnemyTier.Boss)
+                return true;
+        }
+
+        if (brain != null && brain.IsEliteOrBoss)
+        {
+            if (definition != null && definition.Archetype == EnemyArchetype.Boss)
+                return true;
+            if (definition != null && definition.RemakeRosterArchetype == EnemyRosterArchetype.Boss)
+                return true;
+        }
+
+        return brain != null && brain.GetComponent<BossPhaseController>() != null;
     }
 }

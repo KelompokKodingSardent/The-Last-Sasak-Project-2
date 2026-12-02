@@ -289,6 +289,13 @@ GameObject:
   - component: {fileID: 5521053934681922313}
   - component: {fileID: 7092350294489797537}
   - component: {fileID: 3197015372818675546}
+  - component: {fileID: 7704744243334724336}
+  - component: {fileID: 7324142778609908697}
+  - component: {fileID: 6316743683354738902}
+  - component: {fileID: 6251176429896457509}
+  - component: {fileID: 6868015373915420500}
+  - component: {fileID: 8154812606753665321}
+  - component: {fileID: 4962624889922226707}
   m_Layer: 0
   m_Name: Boss_Placeholder
   m_TagString: Untagged
@@ -371,10 +378,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Combat.TelegraphIndicator
   visualRoot: {fileID: 2717012216131309165}
+  classificationOverlay: {fileID: 0}
   fillRenderer: {fileID: 3854712266427991174}
-  dangerColor: {r: 1, g: 0.2, b: 0.05, a: 0.55}
-  warningColor: {r: 1, g: 0.55, b: 0.08, a: 0.45}
+  overlayRenderer: {fileID: 0}
   yOffset: 0.05
+  parryableMaterial: {fileID: 0}
+  cinematicMaterial: {fileID: 0}
+  unparryableMaterial: {fileID: 0}
+  unparryableHazardFallback: {fileID: 0}
+  styleConfig: {fileID: 0}
+  parryableColor: {r: 1, g: 0.6, b: 0, a: 1}
+  cinematicColor: {r: 1, g: 0.8431373, b: 0, a: 1}
+  unparryableColor: {r: 1, g: 0.1333333, b: 0.1333333, a: 1}
+  warningColor: {r: 1, g: 0.55, b: 0.08, a: 0.45}
+  dangerColor: {r: 1, g: 0.2, b: 0.05, a: 0.55}
+  audioSource: {fileID: 0}
+  parryableCue: {fileID: 0}
+  cinematicCue: {fileID: 0}
+  unparryableCue: {fileID: 0}
 --- !u!114 &6761068868337329859
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -400,6 +421,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackController
   telegraphView: {fileID: 0}
+  telegraphIndicator: {fileID: 0}
+  hitboxController: {fileID: 0}
   attackOrigin: {fileID: 0}
   playerLayerMask:
     serializedVersion: 2
@@ -440,6 +463,8 @@ MonoBehaviour:
   currentPatternDebug: 
   isEmpoweredDebug: 0
   isGuardActiveDebug: 0
+  isOuterRingDebug: 0
+  remakeStateDebug: 0
 --- !u!114 &7092350294489797537
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -456,14 +481,29 @@ MonoBehaviour:
   definitionOverride: {fileID: 0}
   telegraph: {fileID: 0}
   health: {fileID: 0}
+  healthPoise: {fileID: 0}
+  attackController: {fileID: 0}
+  forceRosterOverride: 0
+  rosterOverride: 0
   chargeSpeed: 10
   chargeCooldown: 4
-  wallStunDuration: 1.2
+  fallbackPillarStunDuration: 1.2
+  chargeActiveDuration: 1.1
+  pillarMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  pillarTag: Pillar
+  chaserPressureSpeedBonus: 0.35
+  defaultBiteKnockback: 1.2
+  rangedHoldBand: 1.5
   deathPoolRadius: 3
   deathPoolDuration: 4
   deathPoolDps: 8
   frontalGuardDegrees: 110
   backstabMultiplier: 2
+  eliteHoldBand: 0.55
+  eliteFaceTurnDegreesPerSecond: 420
+  ensureElitePoiseBar: 1
 --- !u!114 &3197015372818675546
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -480,3 +520,131 @@ MonoBehaviour:
   Current: 0
   StaggerResistance: 0
   GuardStaggerMultiplier: 0.25
+--- !u!114 &7704744243334724336
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7840886111540811976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd862c4d4e6981942be50b99375bc9ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Combat.AnomalyMarkController
+  activeElement: 0
+  activeDefinition: {fileID: 0}
+  markExpiresAt: -1
+  disorderLockoutEndsAt: -1
+--- !u!114 &7324142778609908697
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7840886111540811976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c91c3fc3cd3bb5747bc895f5e61b8433, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Enemy.Combat.EnemyHealthPoise
+  presentation: 0
+  showPoiseBar: 0
+  resistsOrdinaryHitstunWhilePoiseAboveZero: 0
+  maxHealth: 100
+  currentHealth: 0
+  legacyHealthAdapter: {fileID: 0}
+  maxPoise: 0
+  currentPoise: 0
+  stunDuration: 3
+  partialRecoveryDelay: 4
+  poiseRecoveryPerSecond: 15
+  hitReactionRecoveryDuration: 0.45
+  staggerAdapter: {fileID: 0}
+--- !u!114 &6316743683354738902
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7840886111540811976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b16d987a1ce6734469ebf2a0d8fe5887, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitboxController
+--- !u!114 &6251176429896457509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7840886111540811976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52ecbf825fed8394abb11fa3fbf546fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossPhaseController
+  brain: {fileID: 0}
+  health: {fileID: 0}
+  healthPoise: {fileID: 0}
+  definitionOverride: {fileID: 0}
+  groundSlam: {fileID: 0}
+  tripleClaw: {fileID: 0}
+  pillarSweep: {fileID: 0}
+  phaseTransitionDuration: 1.35
+  patternCooldownSeconds: 0.85
+  approachHoldDistance: 3.2
+  currentPhase: 1
+  enrageElapsed: 0
+  enraged: 0
+--- !u!114 &6868015373915420500
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7840886111540811976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59c70a98d72c0a74bb591473a4da47e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Enemy.Boss.WanaraGroundSlam
+  patternOverride: {fileID: 0}
+  attackController: {fileID: 0}
+  telegraph: {fileID: 0}
+  groundTelegraph: {fileID: 0}
+--- !u!114 &8154812606753665321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7840886111540811976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4aae91d637a28b1408f0f00b785956c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Enemy.Boss.WanaraTripleClaw
+  patternOverride: {fileID: 0}
+  attackController: {fileID: 0}
+  telegraph: {fileID: 0}
+  audioSource: {fileID: 0}
+  claw3HighPitchCue: {fileID: 0}
+--- !u!114 &4962624889922226707
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7840886111540811976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82d9e691f4d9713498be5d75a3cebbe1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Enemy.Boss.WanaraPillarSweep
+  patternOverride: {fileID: 0}
+  attackController: {fileID: 0}
+  telegraph: {fileID: 0}
+  pillarTag: Pillar
+  pillarSearchRadius: 14

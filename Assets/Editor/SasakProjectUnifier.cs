@@ -568,22 +568,32 @@ namespace TheLastSasak.EditorTools
         }
 
         [MenuItem("Tools/The Last Sasak/Validate Project")]
+        [MenuItem("The Last Sasak/Integration/T-124 Validate Project (Unifier)")]
         public static void ValidateProject()
         {
             var sb = new StringBuilder();
-            sb.AppendLine("=== TLS Validation ===");
+            sb.AppendLine("=== TLS Validation (T-124) ===");
 
             int weaponCount = AssetDatabase.FindAssets("t:WeaponDefinitionSO", new[] { "Assets/_Project/Data/Weapons" }).Length;
             int armorCount = AssetDatabase.FindAssets("t:ArmorDefinitionSO", new[] { "Assets/_Project/Data/Armors" }).Length;
             int artifactCount = AssetDatabase.FindAssets("t:ArtifactDefinitionSO", new[] { "Assets/_Project/Data/Artifacts" }).Length;
             int enemyCount = AssetDatabase.FindAssets("t:EnemyDefinitionSO", new[] { "Assets/_Project/Data/Enemies" }).Length;
             int bossCount = AssetDatabase.FindAssets("t:EnemyDefinitionSO", new[] { "Assets/_Project/Data/Bosses" }).Length;
+            int comboCount = AssetDatabase.FindAssets("t:AttackComboSO", new[] { "Assets/_Project/Data" }).Length;
+            int chunkCount = AssetDatabase.FindAssets("t:ChunkMetadataSO", new[] { "Assets/_Project/Data" }).Length;
+            int jampiCount = AssetDatabase.FindAssets("t:JampiDefinitionSO", new[] { "Assets/_Project/Data" }).Length;
             sb.AppendLine($"Weapons={weaponCount} Armors={armorCount} Artifacts={artifactCount} Enemies={enemyCount} Bosses={bossCount}");
+            sb.AppendLine($"AttackComboSO={comboCount} ChunkMetadataSO={chunkCount} JampiDefinitionSO={jampiCount}");
             sb.AppendLine($"PlayerPrefabExists={AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath) != null}");
-            bool enemyControllerExists = System.Type.GetType("EnemyController, Assembly-CSharp") != null;
-            bool hitstopExists = System.Type.GetType("TheLastSasak.Combat.HitstopController, Assembly-CSharp") != null;
-            sb.AppendLine($"EnemyControllerTypeExists={enemyControllerExists}");
-            sb.AppendLine($"HitstopControllerTypeExists={hitstopExists}");
+            sb.AppendLine($"PlayerCanonicalExists={AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player/Player_Canonical.prefab") != null}");
+            sb.AppendLine($"PoolCatalogExists={AssetDatabase.LoadAssetAtPath<PoolCatalogSO>("Assets/_Project/Data/Systems/PoolCatalog_VS_Baseline.asset") != null}");
+            sb.AppendLine($"Level01Exists={AssetDatabase.LoadAssetAtPath<UnityEngine.Object>("Assets/_Project/Data/Levels/LVL-01_Hutan_Kesultanan.asset") != null}");
+            bool hitstopSchedulerExists = System.Type.GetType("TheLastSasak.Combat.HitstopScheduler, Assembly-CSharp") != null;
+            bool damageResolverExists = System.Type.GetType("DamageResolver, Assembly-CSharp") != null;
+            sb.AppendLine($"HitstopSchedulerTypeExists={hitstopSchedulerExists}");
+            sb.AppendLine($"DamageResolverTypeExists={damageResolverExists}");
+            if (comboCount == 0 || chunkCount == 0)
+                sb.AppendLine("WARN: run The Last Sasak/Integration/T-124 Generate All Remake Databases");
 
             string[] paths =
             {

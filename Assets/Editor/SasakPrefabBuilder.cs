@@ -1,4 +1,6 @@
 using TheLastSasak.Combat;
+using TheLastSasak.Data;
+using TheLastSasak.Enemy.Combat;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
@@ -7,6 +9,11 @@ namespace TheLastSasak.EditorTools
 {
     public static class SasakPrefabBuilder
     {
+        const string Level1Komodo = "Assets/_Project/Data/Enemies/Level1/ENM-VS_Acid_Komodo_Hatchling.asset";
+        const string Level1Babirusa = "Assets/_Project/Data/Enemies/Level1/ENM-VS_Saw_Backed_Babirusa.asset";
+        const string Level1Orangutan = "Assets/_Project/Data/Enemies/Level1/ENM-VS_Concrete_Orangutan.asset";
+        const string Level1RustBear = "Assets/_Project/Data/Enemies/Level1/ENM-VS_Rust_Bear.asset";
+
         [MenuItem("Tools/The Last Sasak/3. Build Placeholder Prefabs")]
         public static void Execute()
         {
@@ -27,10 +34,11 @@ namespace TheLastSasak.EditorTools
             // Do not rebuild the obsolete Player_Isometric capsule.
 
             BuildWeapon(green, yellow);
-            BuildEnemy("Enemy_Melee", red, 1.8f, 1.0f);
-            BuildEnemy("Enemy_Swarm", red, 1.1f, 0.7f);
-            BuildEnemy("Enemy_Charger", red, 1.6f, 1.1f);
-            BuildEnemy("Enemy_Ranged", red, 1.5f, 0.9f);
+            BuildEnemy("Enemy_Melee", red, 1.8f, 1.0f, Level1Komodo);
+            BuildEnemy("Enemy_Swarm", red, 1.1f, 0.7f, Level1Komodo);
+            BuildEnemy("Enemy_Charger", red, 1.6f, 1.1f, Level1Babirusa);
+            BuildEnemy("Enemy_Ranged", red, 1.5f, 0.9f, Level1Orangutan);
+            BuildEnemy("Enemy_Elite", red, 2.2f, 1.35f, Level1RustBear, eliteTank: true);
             BuildBoss(red);
             BuildItemPickup(yellow);
             BuildChest(blue);
@@ -94,16 +102,37 @@ namespace TheLastSasak.EditorTools
             SavePrefab(root, path);
         }
 
-        static void BuildEnemy(string prefabName, Material mat, float height, float scale)
+        static void BuildEnemy(
+            string prefabName,
+            Material mat,
+            float height,
+            float scale,
+            string definitionPath = null,
+            bool eliteTank = false)
         {
             string path = $"{SasakEditorPaths.Prefabs}/{prefabName}.prefab";
             var root = new GameObject(prefabName);
+
+            // Root = gameplay authority (§2.1)
             var agent = root.AddComponent<NavMeshAgent>();
             agent.radius = 0.4f * scale;
             agent.height = height;
             agent.speed = 3.5f;
-            root.AddComponent<EnemyBrain>();
+
+            root.AddComponent<EnemyMovement>();
+            if (!eliteTank)
+                root.AddComponent<TheLastSasak.Enemy.AI.CrowdSeparationSteering>();
+            root.AddComponent<EnemyAttackController>();
+            var health = root.AddComponent<Health>();
+            var poise = root.AddComponent<EnemyHealthPoise>();
+            var stagger = root.AddComponent<StaggerComponent>();
+            root.AddComponent<HitboxController>();
+            root.AddComponent<GroundTelegraphView>();
+            root.AddComponent<AnomalyMarkController>();
+            var brain = root.AddComponent<EnemyBrain>();
             root.AddComponent<EnemyArchetypeBehaviour>();
+            root.AddComponent<EnemyBodyContactGuard>();
+
             var capsuleCol = root.AddComponent<CapsuleCollider>();
             capsuleCol.height = height;
             capsuleCol.radius = 0.4f * scale;
@@ -124,6 +153,7 @@ namespace TheLastSasak.EditorTools
             so.FindProperty("fillRenderer").objectReferenceValue = telegraphRoot.GetComponent<Renderer>();
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            // Visual = mesh / presentation only
             var visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             visual.name = "Visual";
             Object.DestroyImmediate(visual.GetComponent<Collider>());
@@ -132,20 +162,66 @@ namespace TheLastSasak.EditorTools
             visual.transform.localScale = Vector3.one * scale;
             ApplyMat(visual, mat);
 
+            if (!string.IsNullOrEmpty(definitionPath))
+            {
+                EnemyDefinitionSO definition = AssetDatabase.LoadAssetAtPath<EnemyDefinitionSO>(definitionPath);
+                if (definition != null)
+                {
+                    brain.Definition = definition;
+                    health.Configure(Mathf.Max(1f, definition.MaxHealth));
+                    poise.ConfigureFromDefinition(definition);
+                    agent.speed = definition.MoveSpeed;
+                    if (eliteTank || definition.RemakeRosterArchetype == EnemyRosterArchetype.EliteTank)
+                    {
+                        stagger.MaxStagger = Mathf.Max(CombatTaxonomy.RustBearPoise, definition.MaxPoise);
+                        var presenter = root.AddComponent<ElitePoiseBarPresenter>();
+                        presenter.ConfigureForRoster(EnemyRosterArchetype.EliteTank);
+                        presenter.EnsurePresentation();
+                    }
+                }
+            }
+            else if (eliteTank)
+            {
+                poise.ConfigurePoise(
+                    EnemyPoisePresentation.EliteBossPoise,
+                    CombatTaxonomy.RustBearPoise,
+                    visibleBar: true,
+                    resistHitstunWhilePoiseUp: true);
+                stagger.MaxStagger = CombatTaxonomy.RustBearPoise;
+                var presenter = root.AddComponent<ElitePoiseBarPresenter>();
+                presenter.ConfigureForRoster(EnemyRosterArchetype.EliteTank);
+                presenter.EnsurePresentation();
+            }
+
             SavePrefab(root, path);
         }
 
         static void BuildBoss(Material mat)
         {
+            const string wanaraDefPath = "Assets/_Project/Data/Bosses/BOS-100_Patih_Wanara.asset";
             string path = SasakEditorPaths.Prefabs + "/Boss_Placeholder.prefab";
             var root = new GameObject("Boss_Placeholder");
             var agent = root.AddComponent<NavMeshAgent>();
             agent.radius = 0.9f;
             agent.height = 3f;
             agent.speed = 3.2f;
-            root.AddComponent<EnemyBrain>();
+
+            root.AddComponent<EnemyMovement>();
+            root.AddComponent<EnemyAttackController>();
+            var health = root.AddComponent<Health>();
+            var poise = root.AddComponent<EnemyHealthPoise>();
+            root.AddComponent<StaggerComponent>();
+            root.AddComponent<HitboxController>();
+            root.AddComponent<GroundTelegraphView>();
+            root.AddComponent<AnomalyMarkController>();
+            var brain = root.AddComponent<EnemyBrain>();
             root.AddComponent<BossPhaseController>();
+            root.AddComponent<TheLastSasak.Enemy.Boss.WanaraGroundSlam>();
+            root.AddComponent<TheLastSasak.Enemy.Boss.WanaraTripleClaw>();
+            root.AddComponent<TheLastSasak.Enemy.Boss.WanaraPillarSweep>();
             root.AddComponent<EnemyArchetypeBehaviour>();
+            root.AddComponent<EnemyBodyContactGuard>();
+
             var col = root.AddComponent<CapsuleCollider>();
             col.height = 3f;
             col.radius = 0.9f;
@@ -181,6 +257,19 @@ namespace TheLastSasak.EditorTools
             crown.transform.localPosition = new Vector3(0f, 0.7f, 0f);
             crown.transform.localScale = new Vector3(0.6f, 0.25f, 0.6f);
             ApplyMat(crown, mat);
+
+            EnemyDefinitionSO wanara = AssetDatabase.LoadAssetAtPath<EnemyDefinitionSO>(wanaraDefPath);
+            if (wanara != null)
+            {
+                brain.Definition = wanara;
+                health.Configure(Mathf.Max(1f, wanara.MaxHealth));
+                poise.ConfigureFromDefinition(wanara);
+                agent.speed = wanara.MoveSpeed > 0.1f ? wanara.MoveSpeed : 3.2f;
+            }
+            else
+            {
+                poise.Configure(CombatTaxonomy.PatihWanaraHp);
+            }
 
             SavePrefab(root, path);
         }

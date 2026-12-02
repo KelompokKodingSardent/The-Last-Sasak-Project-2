@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Topeng Perang Sasak
   description: +3% AtkSpd & CDR per kill in room, resets on room transition
   icon: {fileID: 0}
-  category: 0
+  category: 2
   maxStackSize: 1
   statModifiers: []
   culturalOrigin: Lombok
@@ -38,3 +38,13 @@ MonoBehaviour:
   flavorText: Topeng perang yang haus pada barisan yang tumbang.
   passiveDescription: +3% AtkSpd & CDR per kill in room, resets on room transition
   artifactVisual: {fileID: 0}
+  activeKind: 0
+  aoeRadiusMeters: 0
+  aoeHpDamage: 0
+  ordinaryEnemyStopSeconds: 0
+  eliteBossPoiseDamage: 0
+  grantsFreeBossStun: 0
+  shieldHp: 0
+  isVerticalSliceBaseline: 0
+  deferredBeyondVerticalSlice: 1
+  usesExplicitActivationState: 1

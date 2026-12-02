@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dae774ba6009d5047bfe822185bc25ea, type: 3}
+  m_Name: Disorder_VS_Baseline
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Combat.DisorderDefinitionSO
+  disorderId: disorder.vs.baseline
+  displayName: "Disorder \u2014 Vertical Slice Baseline"
+  description: "\xA716.3 locked order: direct HP \u2192 inspect Mark \u2192 refresh/consume
+    \u2192 trigger Disorder \u2192 area damage \u2192 lockout 3.0s \u2192 continue
+    independent DoTs. Explosion radius 3.0m. Does not auto-spread Marks."
+  maxMarksPerTarget: 1
+  markDurationSeconds: 5
+  explosionRadiusMeters: 3
+  lockoutSeconds: 3
+  baselineFlatAreaDamage: 25
+  spreadsNewMarks: 0
+  continueIndependentDotEffects: 1
+  consumeBothMarksOnDisorder: 1
+  elementPairScalings:
+  - ElementA: 1
+    ElementB: 2
+    FlatAreaDamage: 25
+    DamageMultiplier: 1
+  - ElementA: 1
+    ElementB: 3
+    FlatAreaDamage: 25
+    DamageMultiplier: 1
+  - ElementA: 1
+    ElementB: 4
+    FlatAreaDamage: 25
+    DamageMultiplier: 1
+  - ElementA: 2
+    ElementB: 3
+    FlatAreaDamage: 25
+    DamageMultiplier: 1
+  - ElementA: 2
+    ElementB: 4
+    FlatAreaDamage: 25
+    DamageMultiplier: 1
+  - ElementA: 3
+    ElementB: 4
+    FlatAreaDamage: 25
+    DamageMultiplier: 1
+  resolutionOrder: 0000000001000000020000000300000004000000050000000600000007000000
+  isVerticalSliceBaseline: 1

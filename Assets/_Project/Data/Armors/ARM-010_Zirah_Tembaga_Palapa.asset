@@ -62,3 +62,9 @@ MonoBehaviour:
   armorMaterial: {fileID: 0}
   armorVisualId: Zirah_Tembaga_Palapa
   armorDescription: Sumpah Palapa yang menempa tubuh menjadi benteng.
+  armorSlot: 0
+  mainAffixCategory: 0
+  mainAffixValue: 0
+  isVerticalSliceBaseline: 0
+  hubOnlyEquipOwnership: 1
+  deferredBeyondVerticalSlice: 1

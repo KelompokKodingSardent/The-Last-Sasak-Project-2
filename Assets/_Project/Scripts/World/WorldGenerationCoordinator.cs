@@ -1,11 +1,24 @@
 using System;
+using TheLastSasak.Core;
+using TheLastSasak.World.Generation;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Serialization;
 
+/// <summary>
+/// World generation facade (T-83 ReplaceBridge).
+/// Prefers <see cref="ChunkMapGenerator"/> + <see cref="ChunkStreamingController"/> when wired;
+/// falls back to legacy room-graph pipeline so existing scenes keep compiling.
+/// </summary>
 public class WorldGenerationCoordinator : MonoBehaviour
 {
     [Header("Configuration")]
     public MapGenerationConfigSO Config;
+
+    [Header("Chunk Pipeline (T-83)")]
+    [SerializeField] bool preferChunkPipeline = true;
+    [SerializeField] ChunkMapGenerator chunkMapGenerator;
+    [SerializeField] ChunkStreamingController chunkStreamingController;
 
     [Header("Scene References")]
     [Tooltip("Parent container tempat seluruh prefab ruangan akan di-instantiate.")]
@@ -24,12 +37,17 @@ public class WorldGenerationCoordinator : MonoBehaviour
     [SerializeField] private int lastUsedSeed;
     [SerializeField] private int lastGeneratedRoomCount;
     [SerializeField] private bool lastGenerationSucceeded;
+    [FormerlySerializedAs("lastUsedRoomGraph")]
+    [SerializeField] private bool lastUsedChunkPipeline;
 
     public int LastUsedSeed => lastUsedSeed;
     public int LastGeneratedRoomCount => lastGeneratedRoomCount;
     public bool LastGenerationSucceeded => lastGenerationSucceeded;
+    public bool LastUsedChunkPipeline => lastUsedChunkPipeline;
     public GeneratedMapData CurrentMap { get; private set; }
+    public GeneratedChunkMap CurrentChunkMap { get; private set; }
     public event Action<GeneratedMapData> OnWorldGenerated;
+    public event Action<GeneratedChunkMap> OnChunkWorldGenerated;
 
     private readonly RoomGraphGenerator graphGenerator = new RoomGraphGenerator();
     private readonly RoomPlacementSolver placementSolver = new RoomPlacementSolver();
@@ -45,18 +63,90 @@ public class WorldGenerationCoordinator : MonoBehaviour
     [ContextMenu("Generate World Now")]
     public bool GenerateWorld()
     {
+        ResolveChunkWiring();
+
+        if (preferChunkPipeline && chunkMapGenerator != null)
+            return GenerateChunkWorld();
+
         if (Config == null)
         {
             Debug.LogError("[WorldGenerationCoordinator] MapGenerationConfigSO belum di-assign.", this);
             return false;
         }
 
-        int baseSeed = Config.ResolveSeed();
+        int baseSeed;
+        if (RunDirector.Instance != null && RunDirector.Instance.RunSeed != 0)
+        {
+            SeedHierarchy.Snapshot snap = RunDirector.Instance.BuildSeedSnapshot(
+                biomeId: RunMapGenerator.DefaultBiomeId,
+                zoneIndex: 0,
+                chunkIndex: 0);
+            baseSeed = snap.ChunkSeed;
+        }
+        else
+        {
+            baseSeed = Config.ResolveSeed();
+        }
+
         return GenerateWorld(baseSeed);
+    }
+
+    /// <summary>§23 chunk pipeline generation + stream.</summary>
+    public bool GenerateChunkWorld()
+    {
+        ResolveChunkWiring();
+        if (chunkMapGenerator == null)
+        {
+            Debug.LogError("[WorldGenerationCoordinator] ChunkMapGenerator missing.", this);
+            lastGenerationSucceeded = false;
+            return false;
+        }
+
+        ClearWorld();
+
+        if (!chunkMapGenerator.TryGenerate(out GeneratedChunkMap map, out string reason))
+        {
+            Debug.LogError($"[WorldGenerationCoordinator] Chunk generation failed: {reason}", this);
+            lastGenerationSucceeded = false;
+            return false;
+        }
+
+        MapValidationReport report = mapValidator.ValidateChunkMap(map, NavMeshBuilder);
+        if (!report.IsValid)
+        {
+            Debug.LogError($"[WorldGenerationCoordinator] Chunk validation failed: {report.BuildSummary()}", this);
+            lastGenerationSucceeded = false;
+            return false;
+        }
+
+        CurrentChunkMap = map;
+        lastUsedSeed = map.RunSeed;
+        lastGeneratedRoomCount = map.InstantiatedChunkCount;
+        lastGenerationSucceeded = true;
+        lastUsedChunkPipeline = true;
+
+        if (chunkStreamingController != null)
+        {
+            if (PlayerTransform != null)
+                chunkStreamingController.SetPlayer(PlayerTransform);
+            chunkStreamingController.ApplyMap(map);
+        }
+
+        if (VerboseLogging)
+        {
+            Debug.Log(
+                $"<color=#4CAF50>[ChunkGen SUCCESS]</color> Seed={map.RunSeed} | Chunks={map.InstantiatedChunkCount} | " +
+                $"Fallback={map.UsedCuratedFallback} | UnselectedForks={map.UnselectedForkBranches.Count}");
+        }
+
+        OnChunkWorldGenerated?.Invoke(map);
+        return true;
     }
 
     public bool GenerateWorld(int baseSeed)
     {
+        lastUsedChunkPipeline = false;
+
         if (Config == null || Config.RoomCatalog == null)
         {
             Debug.LogError("[WorldGenerationCoordinator] Config atau RoomCatalog belum lengkap.", this);
@@ -65,7 +155,6 @@ public class WorldGenerationCoordinator : MonoBehaviour
 
         EnsureMapContainer();
 
-        // Validasi katalog prefab terlebih dahulu
         if (!Config.RoomCatalog.ValidateAll(out var catalogErrors))
         {
             Debug.LogError($"[WorldGenerationCoordinator] RoomCatalog '{Config.RoomCatalog.name}' gagal validasi:\n• {string.Join("\n• ", catalogErrors)}", this);
@@ -80,7 +169,6 @@ public class WorldGenerationCoordinator : MonoBehaviour
             int attemptSeed = attempt == 0 ? baseSeed : unchecked(baseSeed + (attempt * 7919));
             ClearWorld();
 
-            // Phase 06 — Layer 1: Bangun Topologi Graph
             if (!graphGenerator.TryGenerate(Config, attemptSeed, out RoomGraph graph, out string graphReason))
             {
                 if (VerboseLogging)
@@ -88,7 +176,6 @@ public class WorldGenerationCoordinator : MonoBehaviour
                 continue;
             }
 
-            // Phase 07 — Layer 2: Selesaikan Penempatan Grid 12x12 & Connector Alignment
             if (!placementSolver.TrySolve(graph, Config, attemptSeed, out RoomPlacementSolution solution, out string solveReason))
             {
                 if (VerboseLogging)
@@ -96,7 +183,6 @@ public class WorldGenerationCoordinator : MonoBehaviour
                 continue;
             }
 
-            // Phase 08 — Assembly Prefab & Sambungkan Doorway
             if (!prefabAssembler.TryAssemble(graph, solution, Config, attemptSeed, attempt, MapContainer, out GeneratedMapData assembledMap, out string assembleReason))
             {
                 if (VerboseLogging)
@@ -104,7 +190,6 @@ public class WorldGenerationCoordinator : MonoBehaviour
                 continue;
             }
 
-            // Phase 09 — Validasi Struktural, Bake NavMesh & Uji Pathfinding Start -> Exit
             MapValidationReport validationReport = mapValidator.ValidateAndBake(assembledMap, NavMeshBuilder);
             if (!validationReport.IsValid)
             {
@@ -117,7 +202,6 @@ public class WorldGenerationCoordinator : MonoBehaviour
                 continue;
             }
 
-            // Berhasil menyusun & memvalidasi dunia
             CurrentMap = assembledMap;
             lastUsedSeed = attemptSeed;
             lastGeneratedRoomCount = assembledMap.RoomList.Count;
@@ -138,7 +222,7 @@ public class WorldGenerationCoordinator : MonoBehaviour
         }
 
         lastGenerationSucceeded = false;
-        Debug.LogError($"[WorldGenerationCoordinator] Gagal membangkitkan dunia setelah {retries} percobaan (BaseSeed={baseSeed}). Periksa variasi footprint dan jumlah connector pada RoomCatalog.", this);
+        Debug.LogError($"[WorldGenerationCoordinator] Gagal membangkitkan dunia setelah {retries} percobaan (BaseSeed={baseSeed}).", this);
         return false;
     }
 
@@ -147,6 +231,11 @@ public class WorldGenerationCoordinator : MonoBehaviour
     {
         if (EncounterController != null)
             EncounterController.ClearTracking();
+
+        if (chunkStreamingController != null)
+            chunkStreamingController.UnloadAll();
+
+        CurrentChunkMap = null;
 
         if (CurrentMap != null)
         {
@@ -168,6 +257,18 @@ public class WorldGenerationCoordinator : MonoBehaviour
 
         if (NavMeshBuilder != null)
             NavMeshBuilder.ClearNavMesh();
+    }
+
+    void ResolveChunkWiring()
+    {
+        if (chunkMapGenerator == null)
+            chunkMapGenerator = GetComponent<ChunkMapGenerator>()
+                                ?? FindFirstObjectByType<ChunkMapGenerator>();
+        if (chunkStreamingController == null)
+            chunkStreamingController = GetComponent<ChunkStreamingController>()
+                                       ?? FindFirstObjectByType<ChunkStreamingController>();
+        if (NavMeshBuilder == null)
+            NavMeshBuilder = FindFirstObjectByType<RuntimeNavMeshBuilder>();
     }
 
     private void EnsureMapContainer()

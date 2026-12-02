@@ -110,9 +110,11 @@ namespace TheLastSasak.EditorTools
             surface.BuildNavMesh();
 
             EnsureManager<TimeEffectController>(managers, "TimeEffectController");
+            EnsureManager<TheLastSasak.Core.TimeScaleCoordinator>(managers, "TimeScaleCoordinator");
+            EnsureManager<TheLastSasak.Combat.HitstopScheduler>(managers, "HitstopScheduler");
             GameObject combat = EnsureManager<CombatSystem>(managers, "CombatSystem");
-            if (combat.GetComponent<CombatResolver>() == null)
-                combat.AddComponent<CombatResolver>();
+            if (combat.GetComponent<DamageResolver>() == null)
+                combat.AddComponent<DamageResolver>();
             if (combat.GetComponent<ParryResolver>() == null)
                 combat.AddComponent<ParryResolver>();
 
@@ -125,13 +127,28 @@ namespace TheLastSasak.EditorTools
             GameObject poolGo = EnsureManager<ProjectilePool>(managers, "ProjectilePool");
             poolGo.GetComponent<ProjectilePool>().Prefab = arrow;
 
-            GameObject directorGo = EnsureManager<EndlessWaveDirector>(managers, "EndlessWaveDirector");
-            SerializedObject directorSo = new SerializedObject(directorGo.GetComponent<EndlessWaveDirector>());
-            directorSo.FindProperty("bear").objectReferenceValue = LoadEnemy("Assets/_Project/Data/Enemies/ENM-101_Beruang_Karat.asset");
-            directorSo.FindProperty("charger").objectReferenceValue = LoadEnemy("Assets/_Project/Data/Enemies/ENM-102_Babi_Rusa_Gergaji.asset");
-            directorSo.FindProperty("shooter").objectReferenceValue = LoadEnemy("Assets/_Project/Data/Enemies/ENM-103_Orang_Utan_Beton.asset");
-            directorSo.FindProperty("boss").objectReferenceValue = LoadEnemy("Assets/_Project/Data/Bosses/BOS-100_Patih_Wanara.asset");
-            directorSo.FindProperty("enemyBody").objectReferenceValue = iron;
+            GameObject directorGo = EnsureManager<WaveDirector>(managers, "WaveDirector");
+            SerializedObject directorSo = new SerializedObject(directorGo.GetComponent<WaveDirector>());
+            directorSo.FindProperty("chaserDefinition").objectReferenceValue =
+                LoadEnemy("Assets/_Project/Data/Enemies/Level1/ENM-VS_Acid_Komodo_Hatchling.asset")
+                ?? LoadEnemy("Assets/_Project/Data/Enemies/ENM-101_Beruang_Karat.asset");
+            directorSo.FindProperty("chargerDefinition").objectReferenceValue =
+                LoadEnemy("Assets/_Project/Data/Enemies/Level1/ENM-VS_Saw_Backed_Babirusa.asset")
+                ?? LoadEnemy("Assets/_Project/Data/Enemies/ENM-102_Babi_Rusa_Gergaji.asset");
+            directorSo.FindProperty("rangedDefinition").objectReferenceValue =
+                LoadEnemy("Assets/_Project/Data/Enemies/Level1/ENM-VS_Concrete_Orangutan.asset")
+                ?? LoadEnemy("Assets/_Project/Data/Enemies/ENM-103_Orang_Utan_Beton.asset");
+            directorSo.FindProperty("bossDefinition").objectReferenceValue =
+                LoadEnemy("Assets/_Project/Data/Bosses/BOS-100_Patih_Wanara.asset");
+            directorSo.FindProperty("chaserPrefab").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<GameObject>(SasakEditorPaths.Prefabs + "/Enemy_Melee.prefab");
+            directorSo.FindProperty("chargerPrefab").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<GameObject>(SasakEditorPaths.Prefabs + "/Enemy_Charger.prefab");
+            directorSo.FindProperty("rangedPrefab").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<GameObject>(SasakEditorPaths.Prefabs + "/Enemy_Ranged.prefab");
+            directorSo.FindProperty("bossPrefab").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<GameObject>(SasakEditorPaths.Prefabs + "/Boss_Placeholder.prefab");
+            directorSo.FindProperty("enemyBodyMaterial").objectReferenceValue = iron;
             directorSo.FindProperty("pickupMaterial").objectReferenceValue = souls;
             directorSo.ApplyModifiedPropertiesWithoutUndo();
 
@@ -190,19 +207,31 @@ namespace TheLastSasak.EditorTools
 
         static void PlacePlayer(Material wood, GameObject muzzle)
         {
-            PlayerMotor existing = Object.FindFirstObjectByType<PlayerMotor>();
-            if (existing != null)
-                Object.DestroyImmediate(existing.gameObject);
+            // §46.2 — never destroy/replace an existing scene-owned Player.
+            PlayerMotor existingMotor = Object.FindFirstObjectByType<PlayerMotor>();
+            GameObject player;
+            if (existingMotor != null)
+            {
+                player = existingMotor.gameObject;
+            }
+            else
+            {
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player/Player_Canonical.prefab");
+                if (prefab == null)
+                    prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player/Player.prefab");
+                player = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                player.name = "Player";
+                player.transform.position = new Vector3(0f, 0.1f, 0f);
+                Transform entities = FindRoot("--- ENTITIES ---");
+                player.transform.SetParent(entities, true);
+            }
 
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player/Player_Canonical.prefab");
-            GameObject player = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-            player.name = "Player";
             player.tag = "Player";
-            player.transform.position = new Vector3(0f, 0.1f, 0f);
             GameplayLayers.TrySet(player, GameplayLayers.Player);
 
-            Transform entities = FindRoot("--- ENTITIES ---");
-            player.transform.SetParent(entities, true);
+            Transform entitiesRoot = FindRoot("--- ENTITIES ---");
+            if (player.transform.parent != entitiesRoot)
+                player.transform.SetParent(entitiesRoot, true);
 
             EquipmentController equipment = player.GetComponent<EquipmentController>();
             SerializedObject eq = new SerializedObject(equipment);
@@ -212,7 +241,9 @@ namespace TheLastSasak.EditorTools
                 AssetDatabase.LoadAssetAtPath<WeaponDefinitionSO>("Assets/_Project/Data/Weapons/WPN-014_Busur_Papua.asset");
 
             Transform visual = player.transform.Find("Visual");
-            Transform socket = player.transform.Find("Visual/AttackPoint");
+            Transform socket = player.transform.Find("AttackPoint");
+            if (socket == null)
+                socket = player.transform.Find("WeaponSocket");
             if (socket == null)
                 socket = visual != null ? visual : player.transform;
 
@@ -290,6 +321,9 @@ namespace TheLastSasak.EditorTools
             follow.yaw = 45f;
             follow.distance = 16f;
             follow.smooth = 7f;
+
+            if (main.GetComponent<AspectRatioGuard>() == null)
+                main.gameObject.AddComponent<AspectRatioGuard>();
 
             if (main.GetComponent<TheLastSasak.Combat.IsometricCameraShake>() == null)
                 main.gameObject.AddComponent<TheLastSasak.Combat.IsometricCameraShake>();

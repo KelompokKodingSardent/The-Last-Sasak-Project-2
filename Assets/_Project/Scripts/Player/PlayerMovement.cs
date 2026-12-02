@@ -1,151 +1,77 @@
+using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
+/// <summary>
+/// LEGACY parallel movement authority — deprecated by T-50 / OWNERSHIP_MAP §7.
+/// <see cref="PlayerMotor"/> is the sole CharacterController positional owner (§4.1 / §47 #7).
+/// This component no longer calls <c>CharacterController.Move</c>. It only forwards
+/// cutscene lock state to <see cref="PlayerMotor.SetMovementEnabled"/>.
+/// Prefab/scene refs keep working via preserved script GUID; remove after grep-zero.
+/// </summary>
+[Obsolete("T-50: Use PlayerMotor as the sole positional authority. PlayerMovement is an AdapterWrap facade.")]
 [RequireComponent(typeof(CharacterController))]
 public class PlayerMovement : MonoBehaviour
 {
-    [Header("Movement Settings")]
+    [Header("Legacy (unused — Motor owns locomotion)")]
     public float moveSpeed = 8f;
     public float turnSmoothTime = 0.1f;
-
-    [Header("Gravity")]
     public float gravity = -9.81f;
 
-    // TAMBAHAN: State untuk mengunci pergerakan saat cutscene berjalan
     [Header("State")]
     public bool canMove = true;
 
-    private float velocityY;
-    private CharacterController controller;
-    private Transform camTransform;
-    private float turnSmoothVelocity;
-    private PlayerMotor motor;
+    PlayerMotor motor;
 
-    private void Start()
+    void Awake()
     {
         motor = GetComponent<PlayerMotor>();
-        controller = GetComponent<CharacterController>();
-
-        // Ambil referensi kamera utama
-        if (Camera.main != null)
-        {
-            camTransform = Camera.main.transform;
-        }
-        else
+        if (motor == null)
         {
             Debug.LogError(
-                "Main Camera tidak ditemukan! Pastikan kamera memiliki tag 'MainCamera'."
-            );
+                $"[{nameof(PlayerMovement)}] on '{name}' has no {nameof(PlayerMotor)}. " +
+                "Add PlayerMotor — this legacy component no longer owns CharacterController.Move.",
+                this);
         }
     }
 
-    // TAMBAHAN: Method ini akan dipanggil oleh SequenceManager nanti
+    void Start()
+    {
+        SyncMotorLock();
+    }
+
+    /// <summary>
+    /// Cutscene / sequence lock. Forwards to <see cref="PlayerMotor.SetMovementEnabled"/>.
+    /// </summary>
     public void SetMovementState(bool state)
     {
         canMove = state;
+        SyncMotorLock();
     }
 
-    private void Update()
+    void OnValidate()
     {
-        if (motor != null)
+        // Keep Inspector toggle in sync when Motor already exists on the same Root.
+        if (!Application.isPlaying)
             return;
 
-        // TAMBAHAN: Cek canMove sebelum mengeksekusi pergerakan WASD
-        if (canMove)
-        {
-            MovePlayer();
-        }
-
-        // Gravitasi selalu dipanggil setiap frame, meskipun canMove = false
-        ApplyGravity();
+        if (motor == null)
+            motor = GetComponent<PlayerMotor>();
+        SyncMotorLock();
     }
 
-    private void MovePlayer()
+    void LateUpdate()
     {
-        // =========================================
-        // 1. INPUT WASD - INPUT SYSTEM BARU
-        // =========================================
+        // If something flips canMove at runtime without SetMovementState, stay consistent with Motor.
+        if (motor == null)
+            return;
 
-        float horizontal = 0f;
-        float vertical = 0f;
-
-        if (Keyboard.current != null)
-        {
-            if (Keyboard.current.aKey.isPressed)
-                horizontal = -1f;
-
-            if (Keyboard.current.dKey.isPressed)
-                horizontal = 1f;
-
-            if (Keyboard.current.sKey.isPressed)
-                vertical = -1f;
-
-            if (Keyboard.current.wKey.isPressed)
-                vertical = 1f;
-        }
-
-        // =========================================
-        // 2. ARAH GERAK
-        // =========================================
-
-        Vector3 direction = new Vector3(horizontal, 0f, vertical).normalized;
-
-        if (direction.magnitude >= 0.1f && camTransform != null)
-        {
-            // =========================================
-            // 3. HITUNG ROTASI BERDASARKAN KAMERA
-            // =========================================
-
-            float targetAngle =
-                Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg
-                + camTransform.eulerAngles.y;
-
-            // =========================================
-            // 4. ROTASI PLAYER SMOOTH
-            // =========================================
-
-            float angle = Mathf.SmoothDampAngle(
-                transform.eulerAngles.y,
-                targetAngle,
-                ref turnSmoothVelocity,
-                turnSmoothTime
-            );
-
-            transform.rotation = Quaternion.Euler(0f, angle, 0f);
-
-            // =========================================
-            // 5. GERAK PLAYER
-            // =========================================
-
-            Vector3 moveDir =
-                Quaternion.Euler(0f, targetAngle, 0f)
-                * Vector3.forward;
-
-            controller.Move(
-                moveDir.normalized
-                * moveSpeed
-                * Time.deltaTime
-            );
-        }
+        if (motor.CanMove != canMove)
+            motor.SetMovementEnabled(canMove);
     }
 
-    // TAMBAHAN: Pisahkan blok gravitasi ke method tersendiri agar lebih rapi
-    private void ApplyGravity()
+    void SyncMotorLock()
     {
-        // =========================================
-        // 6. GRAVITASI
-        // =========================================
-
-        if (controller.isGrounded && velocityY < 0)
-        {
-            velocityY = -2f;
-        }
-
-        velocityY += gravity * Time.deltaTime;
-
-        controller.Move(
-            new Vector3(0f, velocityY, 0f)
-            * Time.deltaTime
-        );
+        if (motor != null)
+            motor.SetMovementEnabled(canMove);
     }
 }

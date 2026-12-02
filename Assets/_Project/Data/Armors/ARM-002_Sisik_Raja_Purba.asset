@@ -62,3 +62,9 @@ MonoBehaviour:
   armorMaterial: {fileID: 0}
   armorVisualId: Sisik_Raja_Purba
   armorDescription: Sisik purba yang mengunci tekat di setiap parry sempurna.
+  armorSlot: 0
+  mainAffixCategory: 0
+  mainAffixValue: 0
+  isVerticalSliceBaseline: 0
+  hubOnlyEquipOwnership: 1
+  deferredBeyondVerticalSlice: 1

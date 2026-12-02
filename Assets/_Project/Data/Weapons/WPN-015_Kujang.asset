@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adf9bda4b0f24474cbaeed9953e84eaa, type: 3}
+  m_Name: WPN-015_Kujang
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.Items.Definitions.WeaponDefinitionSO
+  itemId: wpn-015
+  displayName: "Kujang \u2014 Crescent Blade"
+  description: Heavy 3-hit cleave; third strike ground slam (radius 2.8 m).
+  icon: {fileID: 0}
+  category: 0
+  maxStackSize: 1
+  statModifiers: []
+  weaponType: 7
+  englishName: "Kujang \u2014 Crescent Blade"
+  culturalOrigin: Sunda / West Java
+  rarity: 1
+  unlockLevel: 1
+  baseDamage: 34
+  attackSpeed: 1
+  range: 3.1
+  critChance: 0.1
+  critMultiplier: 1.6
+  parryType: 2
+  uniqueMechanic: Heavy 3-hit cleave; third strike ground slam (radius 2.8 m).
+  activeSkillName: Pukulan Bumi
+  activeSkillDescription: "Third-hit ground impact \u2014 baseline radius 2.8 m (\xA713.3)."
+  maxUpgradeLevel: 7
+  source: Vertical Slice unlock / Level-Up Draft
+  loreId: LOR-W15
+  flavorText: "Kujang sabit \u2014 lambat berkomitmen, luas memotong, kuat menghancurkan
+    poise."
+  comboChain: []
+  animatorOverride: {fileID: 0}
+  basePoiseDamage: 32
+  attackAngleDegrees: 180
+  comboHitCount: 3
+  totalComboDuration: 1.75
+  remakeComboChain:
+  - {fileID: 11400000, guid: 9e93594ac85eafe4f82c08b60f053c57, type: 2}
+  - {fileID: 11400000, guid: 4341a8192eede95499083c049dd29df8, type: 2}
+  - {fileID: 11400000, guid: aff8287716cf35540884198030eef5c7, type: 2}
+  finisherKind: 2
+  finisherProjectileRange: 0
+  finisherAoERadius: 2.8
+  isVerticalSliceWeapon: 1
+  deferredBeyondVerticalSlice: 0
+  weaponVisualId: Kujang
+  weaponDescription: "Kujang sabit \u2014 lambat berkomitmen, luas memotong, kuat
+    menghancurkan poise."
+  baseModifiers:
+  - statType: 1
+    operation: 0
+    value: 34
+    sourceId: 
+  - statType: 2
+    operation: 1
+    value: 0
+    sourceId: 

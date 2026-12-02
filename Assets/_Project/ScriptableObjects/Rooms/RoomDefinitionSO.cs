@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using TheLastSasak.Data;
+using TheLastSasak.World;
 using UnityEngine;
 
 public enum RoomRole
@@ -28,6 +30,66 @@ public class RoomDefinitionSO : ScriptableObject
     public List<string> RoomTags = new List<string>();
     [Tooltip("Jika diisi, generator hanya memilih encounter dari daftar ini untuk ruangan ini.")]
     public List<EncounterCompositionSO> OverrideEncounters = new List<EncounterCompositionSO>();
+
+    // -------------------------------------------------------------------------
+    // Remake §23 Room → Chunk migration bridge (T-21)
+    // -------------------------------------------------------------------------
+
+    [Header("Remake Chunk Bridge (§23 / T-21)")]
+    [Tooltip("Linked ChunkMetadataSO for room→chunk ReplaceBridge until ChunkMapGenerator (T-82) owns generation.")]
+    [SerializeField] private ChunkMetadataSO remakeChunkMetadata;
+
+    [Tooltip("Remake encounter classification mirrored from ChunkMetadata / EncounterTag (§23.3).")]
+    [SerializeField] private EncounterTag remakeEncounterTag = EncounterTag.Combat;
+
+    [Tooltip("True when this room is deferred beyond Vertical Slice chunk pipeline.")]
+    [SerializeField] private bool deferredBeyondVerticalSlice;
+
+    public ChunkMetadataSO RemakeChunkMetadata => remakeChunkMetadata;
+    public EncounterTag RemakeEncounterTag => remakeEncounterTag;
+    public bool DeferredBeyondVerticalSlice => deferredBeyondVerticalSlice;
+
+    /// <summary>Resolved encounter tag: linked chunk metadata wins, else authored remake field, else Role map.</summary>
+    public EncounterTag ResolveRemakeEncounterTag()
+    {
+        if (remakeChunkMetadata != null)
+            return remakeChunkMetadata.EncounterTag;
+        if (remakeEncounterTag != EncounterTag.Combat)
+            return remakeEncounterTag;
+        return MapRoleToEncounterTag(Role);
+    }
+
+    public static EncounterTag MapRoleToEncounterTag(RoomRole role)
+    {
+        switch (role)
+        {
+            case RoomRole.Reward:
+                return EncounterTag.Treasure;
+            case RoomRole.Elite:
+                return EncounterTag.Elite;
+            case RoomRole.Exit:
+                return EncounterTag.BossApproach;
+            case RoomRole.Traversal:
+            case RoomRole.Start:
+                return EncounterTag.Exploration;
+            case RoomRole.Combat:
+            default:
+                return EncounterTag.Combat;
+        }
+    }
+
+    public void EditorLinkRemakeChunkMetadata(ChunkMetadataSO metadata, bool syncTagFromMetadata = true)
+    {
+        remakeChunkMetadata = metadata;
+        if (syncTagFromMetadata && metadata != null)
+            remakeEncounterTag = metadata.EncounterTag;
+        deferredBeyondVerticalSlice = false;
+    }
+
+    public void EditorMarkDeferredBeyondVerticalSlice(bool deferred = true)
+    {
+        deferredBeyondVerticalSlice = deferred;
+    }
 
     [Header("Placement & Rotation Rules")]
     public bool AllowRotate90 = true;
