@@ -1048,30 +1048,30 @@ namespace TheLastSasak.Diagnostics
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Force Save", GUILayout.Height(28)))
             {
-                if (SaveSystem.Instance != null)
+                if (SaveService.Instance != null)
                 {
-                    bool ok = InvokeIfExists(SaveSystem.Instance, "Save") || InvokeIfExists(SaveSystem.Instance, "SaveGame");
-                    Log(ok ? "SaveGame dipanggil." : "SaveSystem ditemukan, cek method Save di Console.");
+                    bool ok = InvokeIfExists(SaveService.Instance, "Save") || InvokeIfExists(SaveService.Instance, "SaveGame");
+                    Log(ok ? "SaveGame dipanggil." : "SaveService ditemukan, cek method Save di Console.");
                 }
-                else Log("SaveSystem.Instance tidak ditemukan.");
+                else Log("SaveService.Instance tidak ditemukan.");
             }
             if (GUILayout.Button("Force Load", GUILayout.Height(28)))
             {
-                if (SaveSystem.Instance != null)
+                if (SaveService.Instance != null)
                 {
-                    bool ok = InvokeIfExists(SaveSystem.Instance, "Load") || InvokeIfExists(SaveSystem.Instance, "LoadGame");
-                    Log(ok ? "LoadGame dipanggil." : "SaveSystem ditemukan, cek method Load di Console.");
+                    bool ok = InvokeIfExists(SaveService.Instance, "Load") || InvokeIfExists(SaveService.Instance, "LoadGame");
+                    Log(ok ? "LoadGame dipanggil." : "SaveService ditemukan, cek method Load di Console.");
                 }
-                else Log("SaveSystem.Instance tidak ditemukan.");
+                else Log("SaveService.Instance tidak ditemukan.");
             }
 
             bool awaitingDeleteConfirm = Time.unscaledTime < _deleteSaveConfirmUntil;
             string deleteLabel = awaitingDeleteConfirm ? "Confirm Delete?" : "Delete Save";
             if (GUILayout.Button(deleteLabel, GUILayout.Height(28)))
             {
-                if (SaveSystem.Instance == null)
+                if (SaveService.Instance == null)
                 {
-                    Log("SaveSystem.Instance tidak ditemukan.");
+                    Log("SaveService.Instance tidak ditemukan.");
                 }
                 else if (!awaitingDeleteConfirm)
                 {
@@ -1081,11 +1081,11 @@ namespace TheLastSasak.Diagnostics
                 else
                 {
                     _deleteSaveConfirmUntil = 0f;
-                    bool ok = InvokeIfExists(SaveSystem.Instance, "DeleteSave") ||
-                              InvokeIfExists(SaveSystem.Instance, "DeleteSaveData") ||
-                              InvokeIfExists(SaveSystem.Instance, "ClearSave") ||
-                              InvokeIfExists(SaveSystem.Instance, "ResetSave");
-                    Log(ok ? "Data Save berhasil dihapus." : "Method DeleteSave tidak ditemukan di SaveSystem.");
+                    bool ok = InvokeIfExists(SaveService.Instance, "DeleteSave") ||
+                              InvokeIfExists(SaveService.Instance, "DeleteSaveData") ||
+                              InvokeIfExists(SaveService.Instance, "ClearSave") ||
+                              InvokeIfExists(SaveService.Instance, "ResetSave");
+                    Log(ok ? "Data Save berhasil dihapus." : "Method DeleteSave tidak ditemukan di SaveService.");
                 }
             }
             GUILayout.EndHorizontal();
@@ -1974,10 +1974,10 @@ namespace TheLastSasak.Diagnostics
 
         private static string GetSaveSystemStatus()
         {
-            if (SaveSystem.Instance == null) return "SaveSystem tidak ditemukan";
+            if (SaveService.Instance == null) return "SaveService tidak ditemukan";
 
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-            Type type = SaveSystem.Instance.GetType();
+            Type type = SaveService.Instance.GetType();
 
             string[] boolChecks = { "HasSave", "HasSaveData", "SaveExists", "HasAnySave" };
             foreach (string name in boolChecks)
@@ -1985,19 +1985,19 @@ namespace TheLastSasak.Diagnostics
                 PropertyInfo prop = type.GetProperty(name, flags);
                 if (prop != null && prop.PropertyType == typeof(bool))
                 {
-                    bool exists = (bool)prop.GetValue(SaveSystem.Instance);
+                    bool exists = (bool)prop.GetValue(SaveService.Instance);
                     return exists ? "Tersedia (Ada Save)" : "Kosong (Belum Ada Save)";
                 }
 
                 MethodInfo method = type.GetMethod(name, flags, null, Type.EmptyTypes, null);
                 if (method != null && method.ReturnType == typeof(bool))
                 {
-                    bool exists = (bool)method.Invoke(SaveSystem.Instance, null);
+                    bool exists = (bool)method.Invoke(SaveService.Instance, null);
                     return exists ? "Tersedia (Ada Save)" : "Kosong (Belum Ada Save)";
                 }
             }
 
-            return "SaveSystem Aktif";
+            return "SaveService Aktif";
         }
 
         private void RunInlineDiagnostic()
@@ -2013,7 +2013,7 @@ namespace TheLastSasak.Diagnostics
                 $"PoolMgr: {(PoolManager.Instance != null ? "OK" : "MISSING")} | " +
                 $"Wallet: {(CurrencyWallet.Instance != null ? "OK" : "MISSING")} | " +
                 $"ExpSys: {(ExperienceSystem.Instance != null ? "OK" : "MISSING")} | " +
-                $"SaveSys: {(SaveSystem.Instance != null ? "OK" : "MISSING")} | " +
+                $"SaveSys: {(SaveService.Instance != null ? "OK" : "MISSING")} | " +
                 $"SeqMgr: {(SequenceManager.Instance != null ? "OK" : "MISSING")} | " +
                 $"LootCtrl: {(_lootDropController != null ? "OK" : "MISSING")}";
 

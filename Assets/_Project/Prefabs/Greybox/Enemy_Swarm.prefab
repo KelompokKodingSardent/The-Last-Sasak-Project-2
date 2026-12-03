@@ -586,7 +586,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 4712807397031386020}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: b7e4a91c2d5f48a3b6c0e8f1a9d24735, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TheLastSasak.World.Spawning.EnemySpawnLifecycle
 --- !u!1 &6982718294968969668

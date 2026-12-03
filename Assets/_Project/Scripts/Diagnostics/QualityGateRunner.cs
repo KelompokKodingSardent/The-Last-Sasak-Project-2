@@ -293,8 +293,11 @@ namespace TheLastSasak.Diagnostics
         {
             var failures = new List<string>(6);
 
-            if (CombatTaxonomy.AttackTokenMaxOrdinaryAttackers != 2)
-                failures.Add($"Ordinary token cap={CombatTaxonomy.AttackTokenMaxOrdinaryAttackers}, expected 2");
+            RequireEqual(
+                CombatTaxonomy.AttackTokenMaxOrdinaryAttackers,
+                2,
+                $"Ordinary token cap={CombatTaxonomy.AttackTokenMaxOrdinaryAttackers}, expected 2",
+                failures);
 
             var host = new GameObject("[QG] TokenDirector");
             var requesters = new GameObject[4];
@@ -355,8 +358,11 @@ namespace TheLastSasak.Diagnostics
                 DestroyHarnessObject(host);
             }
 
-            if (EnemySpawnBudget.RemakeEnemyHardCap != StressEnemyCount)
-                failures.Add($"Enemy hard cap={EnemySpawnBudget.RemakeEnemyHardCap}, expected {StressEnemyCount}");
+            RequireEqual(
+                EnemySpawnBudget.RemakeEnemyHardCap,
+                StressEnemyCount,
+                $"Enemy hard cap={EnemySpawnBudget.RemakeEnemyHardCap}, expected {StressEnemyCount}",
+                failures);
 
             bool pass = failures.Count == 0;
             return new QualityGateResult(
@@ -758,6 +764,12 @@ namespace TheLastSasak.Diagnostics
                 "_nextGrantAllowedUnscaledTime",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
             field?.SetValue(director, 0f);
+        }
+
+        static void RequireEqual(int actual, int expected, string failMessage, List<string> failures)
+        {
+            if (actual != expected)
+                failures.Add(failMessage);
         }
 
         public static string FormatReport(IReadOnlyList<QualityGateResult> results, bool includePerformanceScaffold)

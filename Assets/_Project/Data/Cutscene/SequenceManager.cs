@@ -1,6 +1,7 @@
 using System.Collections;
 using TheLastSasak.Presentation;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// Legacy cutscene runner. AdapterWrap → <see cref="DialogueDirector"/> for Bos_01 (T-103).
@@ -11,7 +12,8 @@ public class SequenceManager : MonoBehaviour
 
     [Header("Managers Reference")]
     public UIDialogueManager dialogueManager;
-    public PlayerMovement playerMovement;
+    [FormerlySerializedAs("playerMovement")]
+    public PlayerMotor playerMotor;
 
     private bool isWaitingForDialogue;
 
@@ -21,6 +23,9 @@ public class SequenceManager : MonoBehaviour
             Instance = this;
         else
             Destroy(gameObject);
+
+        if (playerMotor == null)
+            playerMotor = FindFirstObjectByType<PlayerMotor>();
     }
 
     private void OnEnable()
@@ -56,8 +61,8 @@ public class SequenceManager : MonoBehaviour
 
     private IEnumerator RunSequence(CutsceneSequence sequence)
     {
-        if (playerMovement != null)
-            playerMovement.SetMovementState(false);
+        if (playerMotor != null)
+            playerMotor.SetMovementEnabled(false);
 
         foreach (CutsceneAction step in sequence.sequenceSteps)
         {
@@ -93,7 +98,7 @@ public class SequenceManager : MonoBehaviour
             dialogueManager.HideDialogue();
         CameraEventManager.TriggerSwitchCamera("Player");
 
-        if (playerMovement != null)
-            playerMovement.SetMovementState(true);
+        if (playerMotor != null)
+            playerMotor.SetMovementEnabled(true);
     }
 }

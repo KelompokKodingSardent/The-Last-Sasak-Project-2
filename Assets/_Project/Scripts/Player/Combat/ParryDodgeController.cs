@@ -33,7 +33,9 @@ public class ParryDodgeController : MonoBehaviour
     [SerializeField] float legacyRecovery = 0.15f;
 
     PlayerCombatController combat;
+#pragma warning disable CS0618 // AdapterWrap fallback until legacy component is removed from prefabs
     PlayerActionController legacyActions;
+#pragma warning restore CS0618
     PlayerFacingController facing;
     PlayerStatController stats;
     PlayerMotor motor;
@@ -85,7 +87,9 @@ public class ParryDodgeController : MonoBehaviour
     void CacheRefs()
     {
         combat = GetComponent<PlayerCombatController>();
+#pragma warning disable CS0618
         legacyActions = GetComponent<PlayerActionController>();
+#pragma warning restore CS0618
         facing = GetComponent<PlayerFacingController>();
         stats = GetComponent<PlayerStatController>();
         motor = GetComponent<PlayerMotor>();

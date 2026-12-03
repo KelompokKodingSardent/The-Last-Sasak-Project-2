@@ -96,12 +96,21 @@ namespace TheLastSasak.Diagnostics
         {
             var failures = new List<string>(12);
 
-            if (EnemySpawnBudget.RemakeEnemyHardCap != StressEnemies)
-                failures.Add($"Enemy hard-cap {EnemySpawnBudget.RemakeEnemyHardCap} != stress {StressEnemies}");
-            if (ProjectileSpawnBudget.RemakeTotalProjectileCap != StressProjectiles)
-                failures.Add($"Total projectile cap {ProjectileSpawnBudget.RemakeTotalProjectileCap} != stress {StressProjectiles}");
-            if (LootSpawnBudget.RemakeXpGemActiveCap != StressXpGems)
-                failures.Add($"XP gem cap {LootSpawnBudget.RemakeXpGemActiveCap} != stress {StressXpGems}");
+            RequireEqual(
+                EnemySpawnBudget.RemakeEnemyHardCap,
+                StressEnemies,
+                $"Enemy hard-cap {EnemySpawnBudget.RemakeEnemyHardCap} != stress {StressEnemies}",
+                failures);
+            RequireEqual(
+                ProjectileSpawnBudget.RemakeTotalProjectileCap,
+                StressProjectiles,
+                $"Total projectile cap {ProjectileSpawnBudget.RemakeTotalProjectileCap} != stress {StressProjectiles}",
+                failures);
+            RequireEqual(
+                LootSpawnBudget.RemakeXpGemActiveCap,
+                StressXpGems,
+                $"XP gem cap {LootSpawnBudget.RemakeXpGemActiveCap} != stress {StressXpGems}",
+                failures);
 
             // SpatialGrid hot-path: insert + radius query for gem merge scale.
             SpatialGrid2D grid = SpatialGrid2D.CreateForXpGemMerge();
@@ -131,12 +140,11 @@ namespace TheLastSasak.Diagnostics
             grid.Clear();
 
             // EnemyBrain outer-ring throttle contract.
-            if (EnemyBrain.OuterRingDecisionIntervalSeconds <= 0f ||
-                EnemyBrain.OuterRingDecisionIntervalSeconds > 0.25f)
-            {
-                failures.Add(
-                    $"EnemyBrain outer-ring interval {EnemyBrain.OuterRingDecisionIntervalSeconds}s out of remake band");
-            }
+            RequireTrue(
+                EnemyBrain.OuterRingDecisionIntervalSeconds > 0f &&
+                EnemyBrain.OuterRingDecisionIntervalSeconds <= 0.25f,
+                $"EnemyBrain outer-ring interval {EnemyBrain.OuterRingDecisionIntervalSeconds}s out of remake band",
+                failures);
 
             // AnomalyTickScheduler present API + cancel path.
             var host = new GameObject("[T-126] AnomalyTick");
@@ -154,10 +162,14 @@ namespace TheLastSasak.Diagnostics
             }
 
             // AudioDirector concurrency windows.
-            if (AudioDirector.MaxMaterialImpactsPerWindow < 1)
-                failures.Add("AudioDirector MaxMaterialImpactsPerWindow invalid");
-            if (AudioDirector.MaterialImpactWindowSeconds <= 0f)
-                failures.Add("AudioDirector MaterialImpactWindowSeconds invalid");
+            RequireTrue(
+                AudioDirector.MaxMaterialImpactsPerWindow >= 1,
+                "AudioDirector MaxMaterialImpactsPerWindow invalid",
+                failures);
+            RequireTrue(
+                AudioDirector.MaterialImpactWindowSeconds > 0f,
+                "AudioDirector MaterialImpactWindowSeconds invalid",
+                failures);
 
             bool pass = failures.Count == 0;
             return new PerformanceStressReport
@@ -284,6 +296,18 @@ namespace TheLastSasak.Diagnostics
         {
             // Lightweight steady-state probe mirroring combat query pressure.
             // Actual GC.Alloc proof belongs in a Development player build (§43.4).
+        }
+
+        static void RequireEqual(int actual, int expected, string failMessage, List<string> failures)
+        {
+            if (actual != expected)
+                failures.Add(failMessage);
+        }
+
+        static void RequireTrue(bool condition, string failMessage, List<string> failures)
+        {
+            if (!condition)
+                failures.Add(failMessage);
         }
 
         static long GetAllocatedBytes()

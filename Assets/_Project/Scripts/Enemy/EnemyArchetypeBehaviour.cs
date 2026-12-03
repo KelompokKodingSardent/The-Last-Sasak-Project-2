@@ -481,20 +481,13 @@ public class EnemyArchetypeBehaviour : MonoBehaviour
 
     bool IsDesignatedPillar(Collider col)
     {
-        if (col == null)
+        if (col == null || col.gameObject == null)
             return false;
 
-        if (!string.IsNullOrEmpty(pillarTag))
+        if (!string.IsNullOrEmpty(pillarTag) && IsTagRegistered(pillarTag))
         {
-            try
-            {
-                if (col.CompareTag(pillarTag))
-                    return true;
-            }
-            catch (UnityException)
-            {
-                // Tag may be absent from TagManager until scene wiring.
-            }
+            if (col.CompareTag(pillarTag))
+                return true;
         }
 
         if (col.GetComponentInParent<ChargePillarMarker>() != null)
@@ -504,6 +497,33 @@ public class EnemyArchetypeBehaviour : MonoBehaviour
         return !string.IsNullOrEmpty(n) &&
                (n.IndexOf("Pillar", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
                 n.IndexOf("Teak", System.StringComparison.OrdinalIgnoreCase) >= 0);
+    }
+
+    static readonly System.Collections.Generic.Dictionary<string, bool> s_tagRegisteredCache =
+        new System.Collections.Generic.Dictionary<string, bool>(4);
+
+    static bool IsTagRegistered(string tag)
+    {
+        if (string.IsNullOrEmpty(tag))
+            return false;
+
+        if (s_tagRegisteredCache.TryGetValue(tag, out bool cached))
+            return cached;
+
+        bool registered;
+        try
+        {
+            // Throws UnityException when the tag is absent from TagManager.
+            GameObject.FindGameObjectsWithTag(tag);
+            registered = true;
+        }
+        catch (UnityException)
+        {
+            registered = false;
+        }
+
+        s_tagRegisteredCache[tag] = registered;
+        return registered;
     }
 
     void EndCharge(bool applyPillarStun)

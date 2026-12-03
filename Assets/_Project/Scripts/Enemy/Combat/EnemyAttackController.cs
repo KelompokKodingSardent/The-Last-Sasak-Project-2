@@ -474,18 +474,26 @@ public class EnemyAttackController : MonoBehaviour, IParryable
 
     private void EvaluateMeleeHitbox()
     {
-        Vector3 origin = attackOrigin.position;
+        if (_activeStep == null || _activePattern == null)
+            return;
+
+        Transform originXf = attackOrigin != null ? attackOrigin : transform;
+        Vector3 origin = originXf.position;
         Vector3 forward = transform.forward;
         forward.y = 0f;
+        if (forward.sqrMagnitude < 0.001f)
+            forward = Vector3.forward;
         forward.Normalize();
 
-        int count = Physics.OverlapSphereNonAlloc(origin, _activeStep.range, _hitBuffer, playerLayerMask);
+        float range = Mathf.Max(0f, _activeStep.range);
+        int count = Physics.OverlapSphereNonAlloc(origin, range, _hitBuffer, playerLayerMask);
 
         for (int i = 0; i < count; i++)
         {
             Collider col = _hitBuffer[i];
             if (col == null) continue;
             GameObject targetObj = col.attachedRigidbody != null ? col.attachedRigidbody.gameObject : col.gameObject;
+            if (targetObj == null) continue;
 
             if (!IsInsideShape(origin, forward, targetObj.transform.position, _activeStep))
                 continue;
@@ -556,11 +564,16 @@ public class EnemyAttackController : MonoBehaviour, IParryable
         AttackSwingStep step,
         float hurtboxRadiusPad)
     {
+        if (step == null)
+            return false;
+
         Vector3 toTarget = targetPos - origin;
         toTarget.y = 0f;
         float dist = toTarget.magnitude;
+        float pad = Mathf.Max(0f, hurtboxRadiusPad);
+        float range = Mathf.Max(0f, step.range);
 
-        if (dist > step.range + hurtboxRadiusPad) return false;
+        if (dist > range + pad) return false;
 
         switch (step.telegraphShape)
         {
@@ -572,16 +585,16 @@ public class EnemyAttackController : MonoBehaviour, IParryable
                 if (dist < 0.01f) return true;
                 float angle = Vector3.Angle(forward, toTarget.normalized);
                 float anglePad = dist > 0.01f
-                    ? Mathf.Asin(Mathf.Clamp01(hurtboxRadiusPad / dist)) * Mathf.Rad2Deg
+                    ? Mathf.Asin(Mathf.Clamp01(pad / dist)) * Mathf.Rad2Deg
                     : 0f;
                 return angle <= step.angle * 0.5f + anglePad;
 
             case TelegraphShape.Line:
                 float forwardDot = Vector3.Dot(forward, toTarget);
-                if (forwardDot < -hurtboxRadiusPad || forwardDot > step.range + hurtboxRadiusPad) return false;
+                if (forwardDot < -pad || forwardDot > range + pad) return false;
                 Vector3 right = Vector3.Cross(Vector3.up, forward);
                 float lateralOffset = Mathf.Abs(Vector3.Dot(right, toTarget));
-                return lateralOffset <= step.width * 0.5f + hurtboxRadiusPad;
+                return lateralOffset <= step.width * 0.5f + pad;
 
             default:
                 return true;

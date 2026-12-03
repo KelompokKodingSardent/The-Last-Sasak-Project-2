@@ -411,7 +411,7 @@ namespace TheLastSasak.Items.Definitions
             return id.Trim().ToLowerInvariant().Replace(' ', '.');
         }
 
-        public IEnumerable<StatModifier> GetScopedModifiers()
+        public override IEnumerable<StatModifier> GetScopedModifiers()
         {
             for (int i = 0; i < baseModifiers.Count; i++)
             {

@@ -88,14 +88,9 @@ namespace TheLastSasak.Items.Equipment
                     return equipmentController.TryEquipArmor(armor);
 
                 case ItemCategory.Artifact:
-                        if (item is not ArtifactDefinitionSO artifact || artifactController == null)
-                        {
-                            return false;
-                        }
-                        return artifactController.TryEquipArtifactAuto(artifact);
-
-                    Debug.Log($"[EquipmentTransaction] '{item.ItemId}' adalah Artifact; gunakan ArtifactController.", this);
-                    return false;
+                    if (item is not ArtifactDefinitionSO artifact || artifactController == null)
+                        return false;
+                    return artifactController.TryEquipArtifactAuto(artifact);
 
                 default:
                     Debug.LogWarning($"[EquipmentTransaction] Kategori '{item.Category}' tidak dapat dipasang sebagai equipment.", this);

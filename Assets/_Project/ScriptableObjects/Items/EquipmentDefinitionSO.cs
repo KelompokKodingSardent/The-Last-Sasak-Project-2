@@ -11,7 +11,7 @@ namespace TheLastSasak.Items.Definitions
 
         public virtual IReadOnlyList<StatModifier> StatModifiers => statModifiers;
 
-        public IEnumerable<StatModifier> GetScopedModifiers()
+        public virtual IEnumerable<StatModifier> GetScopedModifiers()
         {
             if (statModifiers == null) yield break;
 

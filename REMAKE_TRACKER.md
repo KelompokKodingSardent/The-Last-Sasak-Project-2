@@ -597,6 +597,8 @@
 - **Dependencies:** T-53, T-61
 - **Unity Editor Steps:** Rebind UI optional; verify Xbox/PlayStation labels; Pause Esc/Menu.
 - **Done Notes:** `PlayerInputReader` validates §36/§15.4 bindings; held states + `SkipDialogueHeld`/`SkipDialogueCompletedThisFrame` (unscaled hold); `InputPromptDeviceFamily` + `GetPromptLabel` (KBM/Xbox/PS); optional `InputActionAsset` + `BeginInteractiveRebind`/`ResetBindingsToRemakeDefaults`; Pause Esc/Menu. Editor `GeneratePlayerInputActions` → `IA_Player_Remake.inputactions`. Wire: optional assign asset on Player Root `PlayerInputReader`; HUD uses `GetPromptLabel`.
+- **Post-complete (Input System only):** Project Settings `activeInputHandler` set to **1** (Input System Package). Migrated leftover `Input.GetKeyDown` in `ZoneTransitionPortal` / `RoomExit` / `WorldDebugHUD` via `PlayerInputReader` + `KeyboardInputUtil`. Hub + Level1 EventSystems swapped `StandaloneInputModule` → `InputSystemUIInputModule` (MainMenu already correct).
+- **Post-complete (warning cleanup):** `SequenceManager` → `PlayerMotor.SetMovementEnabled`; `WeaponDefinitionSO.GetScopedModifiers` override; Save/Pool facade binds pragma-suppressed; diagnostics use `SaveService`; removed dead Artifact branch code; const-cap checks via `RequireEqual`/`RequireTrue` (no CS0162); unity-chan `nameHash` → `shortNameHash`. Wire: assign `SequenceManager.playerMotor` if auto-find misses.
 
 ### [x] T-111: Combat HUD Information Architecture
 - **Spec Reference:** Section 37, Lines 2450–2490; Section 44.1 Basic combat HUD, Lines 2824
@@ -604,6 +606,7 @@
 - **Dependencies:** T-34, T-35, T-61, T-90, T-91, T-56, T-77
 - **Unity Editor Steps:** Rebuild HUD canvas hierarchy without obscuring telegraphs; Elite/Boss HP+Poise; phase indicator.
 - **Done Notes:** `HUDController` binds PlayerHealth/Shield/Artifacts/XP/Dinar/Zone+Timer/Counter/Boss. NEW `ShieldBarUI`, `ArtifactCooldownUI` (prompts via T-110), `XpBarUI`, `DinarUI` (never "Souls"), `ZoneRunTimerUI` (unscaled, Greed Bell), `CounterOpportunityUI`, `BossPhaseUI` (auto-target Elite/Boss). `HealthBarUI`/`StaggerBarUI` remake binds. Wire: Canvas children + assign refs on HUDController; keep telegraphs unobstructed.
+- **Post-complete (GPR-08-UI-01):** Figma inventory + refinement docs under `GPR_DOCUMENTATION/UI/`. Production `RemakeHudRoot` built via `GameplayHudProductionBuilder` into EndlessArena + Level1; prefab `GameplayHUD_Production`. NEW `WeaponStatusUI`, `DialogueSubtitleUI`; `HealthBarUI` critical/damage flash; HUD delayed best-player rebind; WaveDirector IMGUI debug gated off by default. Wire: Menu `The Last Sasak/UI/GPR-08 Build Production HUD In Target Scenes`; optional portrait/font imports listed in `UI_REMAINING_WORK.md`.
 
 ### [x] T-112: Equipment / Inventory UI Alignment (Armor 4-Slot, Artifacts 2, Stamps 3)
 - **Spec Reference:** Section 14.1, Lines 1043–1050; Section 15.1, Lines 1081–1085; Section 25.3, Lines 1897–1901
@@ -763,3 +766,22 @@ Phase 0 (T-00..T-02)
 
 **Tracker Status:** Phase 0 complete; Phase 1 underway — `T-10`–`T-14` done (combos, identity tokens, VS weapons, movement config, player HP/grace baseline).
 **Next Action:** Continue Phase 1 data contracts — prefer `T-15` (Armor, deps: T-01) / `T-16` (Artifacts, deps: T-01+T-14) or `T-18` (needs T-12). Run `The Last Sasak/Data/Generate Player Base Stats` in Editor if the default asset needs re-applied after pull.
+
+---
+
+## Runtime Hotfix — Console Exceptions (2026-03-26)
+
+### Done
+1. **HitstopScheduler** — `Update`/`ClearActor` now snapshot keys into `_keyScratch` before mutating `_states` (fixes `InvalidOperationException` during enumeration).
+2. **EnemyAttackController** — null-safe `EvaluateMeleeHitbox` / `IsInsideShape` (step, pattern, attackOrigin, target).
+3. **Pillar tag** — registered in `ProjectSettings/TagManager.asset`; `IsDesignatedPillar` skips `CompareTag` unless tag is registered; teak pillar builder assigns `"Pillar"`.
+4. **EnemySpawnLifecycle** — extracted to own `.cs` file; restored script GUID on `Enemy_Charger` / `Enemy_Ranged` / `Enemy_Melee` / `Enemy_Swarm` (was Missing Script → `<null>` pool noise).
+5. **PoolManager / WaveDirector** — null prefab / null Instantiate validation + error logs before spawn.
+6. **SystemDiagnosticsRunner** — skips Player / Hitstop gameplay asserts on MainMenu / bootstrap / Hub scenes.
+7. **Item icons** — no project sprites for WPN-014 / WPN-001 / ART-VS_*; UI already null-guards (`InventorySlotUI`, `ItemDetailUI`, `ArtifactCooldownUI`).
+
+### Manual Unity Inspector / Scene wiring
+- [ ] Re-run `TLS` / Endless Arena P0 integration (or open EndlessArena) so teak pillars pick up tag `"Pillar"`.
+- [ ] Confirm WaveDirector prefab refs (`chaserPrefab`, `chargerPrefab`, `rangedPrefab`, `bossPrefab`) point at Greybox enemy prefabs — not Missing.
+- [ ] Optional: author UI sprites for the four ItemDefinitionSO assets and assign via `SetIcon` / Inspector.
+- [ ] Enter Play Mode on EndlessArena and confirm Console is clean of Hitstop / IsInsideShape / Pillar-tag / Missing Script errors.

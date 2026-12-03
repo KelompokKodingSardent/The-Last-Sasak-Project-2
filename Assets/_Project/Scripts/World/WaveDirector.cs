@@ -48,6 +48,10 @@ public class WaveDirector : MonoBehaviour
     [SerializeField] private bool autoEscalateToHorde = true;
     [SerializeField] private int hordeEscalationWave = 5;
 
+    [Header("Diagnostics")]
+    [Tooltip("Developer-only IMGUI overlay. Off by default so production HUD stays clean (GPR-08-UI-01).")]
+    [SerializeField] private bool showDebugOverlay;
+
     public int Wave { get; private set; }
     public int Kills { get; private set; }
     public int Souls { get; private set; }
@@ -256,7 +260,17 @@ public class WaveDirector : MonoBehaviour
     bool TrySpawnEnemy(EnemyDefinitionSO definition, GameObject prefab, bool isBoss)
     {
         if (definition == null && prefab == null)
+        {
+            Debug.LogError("[WaveDirector] TrySpawnEnemy aborted — both definition and prefab are null.", this);
             return false;
+        }
+
+        if (prefab == null && definition != null)
+        {
+            Debug.LogWarning(
+                $"[WaveDirector] Prefab missing for '{definition.name}' — falling back to runtime greybox body.",
+                this);
+        }
 
         if (!EnemySpawnBudget.TryAuthorizeStatic(out string reject))
         {
@@ -333,15 +347,33 @@ public class WaveDirector : MonoBehaviour
     {
         if (prefab != null)
         {
-            GameObject instance = PoolManager.Instance != null
-                ? PoolManager.Instance.Get(prefab, pos, Quaternion.identity)
-                : Instantiate(prefab, pos, Quaternion.identity);
+            GameObject instance;
+            if (PoolManager.Instance != null)
+            {
+                instance = PoolManager.Instance.Get(prefab, pos, Quaternion.identity);
+            }
+            else
+            {
+                instance = Instantiate(prefab, pos, Quaternion.identity);
+            }
 
             if (instance == null)
+            {
+                Debug.LogError(
+                    $"[WaveDirector] Failed to acquire enemy body for definition '{(definition != null ? definition.name : "<null>")}' " +
+                    $"from prefab '{prefab.name}'. Pool/Instantiate returned null.",
+                    this);
                 return null;
+            }
 
             ConfigurePooledEnemy(instance, definition, isBoss);
             return instance;
+        }
+
+        if (definition == null)
+        {
+            Debug.LogError("[WaveDirector] AcquireEnemyBody called with null prefab and null definition.", this);
+            return null;
         }
 
         return CreateRuntimeEnemy(definition, isBoss, pos);
@@ -574,6 +606,9 @@ public class WaveDirector : MonoBehaviour
 
     void OnGUI()
     {
+        if (!showDebugOverlay)
+            return;
+
         GUI.Label(
             new Rect(16f, 16f, 520f, 24f),
             $"Wave {Wave} ({ActiveProfile})  Alive {_alive}  Kills {Kills}  Souls {Souls}  EXP {Experience}");

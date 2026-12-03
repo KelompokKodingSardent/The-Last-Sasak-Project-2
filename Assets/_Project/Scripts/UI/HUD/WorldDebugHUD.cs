@@ -49,7 +49,7 @@ public class WorldDebugHUD : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(ToggleKey))
+        if (KeyboardInputUtil.WasPressedThisFrame(ToggleKey))
             isExpanded = !isExpanded;
     }
 

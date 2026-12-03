@@ -51,7 +51,9 @@ public class PoolManager : MonoBehaviour
         }
 
         Instance = this;
+#pragma warning disable CS0618 // Bind obsolete ObjectPoolManager facade for legacy callers
         ObjectPoolManager.Bind(this);
+#pragma warning restore CS0618
 
         // Default to process-wide registry so §42.3 ClearHitsForActor always has an owner (T-58).
         if (_hitRegistry == null)
@@ -116,10 +118,20 @@ public class PoolManager : MonoBehaviour
     public GameObject Get(GameObject prefab, Vector3 position, Quaternion rotation)
     {
         if (prefab == null)
+        {
+            Debug.LogError("[PoolManager] Get called with null prefab — spawn aborted.", this);
             return null;
+        }
 
         PoolWrap wrap = GetOrCreatePool(prefab, 8, 64);
         GameObject instance = wrap.Pool.Get();
+        if (instance == null)
+        {
+            Debug.LogError(
+                $"[PoolManager] Pool.Get returned null for prefab '{prefab.name}'. Check createFunc / maxSize.",
+                prefab);
+            return null;
+        }
 
         instance.transform.SetPositionAndRotation(position, rotation);
         ExecuteOnSpawnReset(instance);
@@ -324,7 +336,21 @@ public class PoolManager : MonoBehaviour
         wrap.Pool = new ObjectPool<GameObject>(
             createFunc: () =>
             {
+                if (prefab == null)
+                {
+                    Debug.LogError("[PoolManager] createFunc: prefab became null before Instantiate.", this);
+                    return null;
+                }
+
                 GameObject go = Instantiate(prefab, poolRootContainer);
+                if (go == null)
+                {
+                    Debug.LogError(
+                        $"[PoolManager] Instantiate returned null for prefab '{prefab.name}'.",
+                        prefab);
+                    return null;
+                }
+
                 go.SetActive(false);
 
                 PooledObject meta = go.GetComponent<PooledObject>();
@@ -399,7 +425,9 @@ public class PoolManager : MonoBehaviour
         if (Instance == this)
         {
             Instance = null;
+#pragma warning disable CS0618
             ObjectPoolManager.Bind(null);
+#pragma warning restore CS0618
         }
     }
 }

@@ -51,7 +51,9 @@ namespace TheLastSasak.Systems.Save
             }
 
             Instance = this;
+#pragma warning disable CS0618 // Bind obsolete SaveSystem facade for legacy callers
             SaveSystem.Bind(this);
+#pragma warning restore CS0618
 
             if (itemPersistence == null)
                 itemPersistence = FindFirstObjectByType<ItemPersistenceCoordinator>();
@@ -418,7 +420,9 @@ namespace TheLastSasak.Systems.Save
             if (Instance == this)
             {
                 Instance = null;
+#pragma warning disable CS0618
                 SaveSystem.Bind(null);
+#pragma warning restore CS0618
             }
         }
     }

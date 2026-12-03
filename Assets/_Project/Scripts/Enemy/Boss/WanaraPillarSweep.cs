@@ -183,6 +183,9 @@ namespace TheLastSasak.Enemy.Boss
 
         bool IsTeakPillar(Collider col)
         {
+            if (col == null || col.gameObject == null)
+                return false;
+
             if (col.GetComponentInParent<ChargePillarMarker>() != null)
                 return true;
 
@@ -190,11 +193,14 @@ namespace TheLastSasak.Enemy.Boss
             {
                 try
                 {
+                    // Prefer CompareTag only when the tag exists in TagManager.
+                    GameObject.FindGameObjectsWithTag(pillarTag);
                     if (col.CompareTag(pillarTag))
                         return true;
                 }
                 catch (UnityException)
                 {
+                    // Tag missing from TagManager — fall through to name / marker checks.
                 }
             }
 

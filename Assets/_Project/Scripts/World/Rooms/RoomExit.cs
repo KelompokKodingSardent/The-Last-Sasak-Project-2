@@ -20,6 +20,7 @@ public class RoomExit : MonoBehaviour
 
     private RoomController ownerRoom;
     private bool triggered;
+    private PlayerInputReader playerInput;
 
     private void Awake()
     {
@@ -57,8 +58,16 @@ public class RoomExit : MonoBehaviour
                 return;
         }
 
-        if (Input.GetKeyDown(InteractKey))
+        if (WasInteractPressed())
             ActivateExit();
+    }
+
+    private bool WasInteractPressed()
+    {
+        if (playerInput != null)
+            return playerInput.InteractPressed;
+
+        return KeyboardInputUtil.WasPressedThisFrame(InteractKey);
     }
 
     private void OnTriggerEnter(Collider other)
@@ -67,6 +76,7 @@ public class RoomExit : MonoBehaviour
             return;
 
         IsPlayerInRange = true;
+        playerInput = other.GetComponentInParent<PlayerInputReader>();
         RefreshExitAvailability();
 
         if (!RequireInteractInput && IsExitUnlocked)
@@ -79,6 +89,7 @@ public class RoomExit : MonoBehaviour
             return;
 
         IsPlayerInRange = false;
+        playerInput = null;
     }
 
     private void HandleAnyRoomCleared(RoomController _)

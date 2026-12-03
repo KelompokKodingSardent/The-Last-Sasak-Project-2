@@ -758,10 +758,12 @@ namespace TheLastSasak.Editor.Integration
                 return;
             var es = new GameObject("EventSystem");
             es.AddComponent<EventSystem>();
-            // Prefer legacy module when present; Input System package may replace at runtime.
-            var legacy = System.Type.GetType("UnityEngine.EventSystems.StandaloneInputModule, UnityEngine.UI");
-            if (legacy != null)
-                es.AddComponent(legacy);
+            var inputSysType = System.Type.GetType(
+                "UnityEngine.InputSystem.UI.InputSystemUIInputModule, Unity.InputSystem");
+            if (inputSysType != null)
+                es.AddComponent(inputSysType);
+            else
+                es.AddComponent<StandaloneInputModule>();
         }
 
         static GameObject EnsureBasicCanvas(string name)

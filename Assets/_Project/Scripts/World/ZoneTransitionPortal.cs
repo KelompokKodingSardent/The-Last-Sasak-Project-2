@@ -48,6 +48,7 @@ public class ZoneTransitionPortal : MonoBehaviour
 
     private bool _playerInside;
     private bool _zoneGateOpen = true;
+    private PlayerInputReader _playerInput;
 
     public string PromptText => promptText;
     public bool PlayerInside => _playerInside;
@@ -71,6 +72,7 @@ public class ZoneTransitionPortal : MonoBehaviour
             return;
 
         _playerInside = true;
+        _playerInput = other.GetComponentInParent<PlayerInputReader>();
         if (mode == ActivationMode.AutoOnEnter)
             Transition();
     }
@@ -80,6 +82,7 @@ public class ZoneTransitionPortal : MonoBehaviour
         if (!IsPlayer(other))
             return;
         _playerInside = false;
+        _playerInput = null;
     }
 
     private void Update()
@@ -87,8 +90,16 @@ public class ZoneTransitionPortal : MonoBehaviour
         if (!_playerInside || mode != ActivationMode.InteractPrompt)
             return;
 
-        if (Input.GetKeyDown(interactKey))
+        if (WasInteractPressed())
             Transition();
+    }
+
+    private bool WasInteractPressed()
+    {
+        if (_playerInput != null)
+            return _playerInput.InteractPressed;
+
+        return KeyboardInputUtil.WasPressedThisFrame(interactKey);
     }
 
     public void Transition()

@@ -446,6 +446,13 @@ namespace TheLastSasak.Editor.Integration
             Transform arena = env.Find("Arena_Pelataran");
             Transform parent = arena != null ? arena : env;
 
+            // Ensure existing pillars carry the registered Pillar tag when available.
+            for (int i = 0; i < existing.Length; i++)
+            {
+                if (existing[i] != null)
+                    TryAssignPillarTag(existing[i].gameObject);
+            }
+
             int toAdd = 4 - existing.Length;
             for (int i = 0; i < toAdd; i++)
             {
@@ -458,10 +465,26 @@ namespace TheLastSasak.Editor.Integration
                 if (wood != null)
                     pillar.GetComponent<Renderer>().sharedMaterial = wood;
                 pillar.AddComponent<ChargePillarMarker>();
+                TryAssignPillarTag(pillar);
                 GameplayLayers.TrySet(pillar, GameplayLayers.Environment);
             }
 
             report.AppendLine($"  added {toAdd} teak ChargePillarMarker pillars");
+        }
+
+        static void TryAssignPillarTag(GameObject pillar)
+        {
+            if (pillar == null)
+                return;
+
+            try
+            {
+                pillar.tag = "Pillar";
+            }
+            catch (UnityException)
+            {
+                // TagManager missing "Pillar" — ChargePillarMarker / name heuristics still work.
+            }
         }
 
         static void DisableDuplicateAuthorities(StringBuilder report)

@@ -44,11 +44,23 @@ namespace TheLastSasak.Diagnostics
             string activeScene = SceneManager.GetActiveScene().name;
             Debug.Log($"[TLS Diagnostics] Memulai Smoke Check pada scene: '{activeScene}'...");
 
+            bool gameplayScene = IsGameplayScene(activeScene);
+            if (!gameplayScene)
+            {
+                Debug.Log(
+                    $"[TLS Diagnostics] Scene '{activeScene}' adalah non-gameplay — melewati assert Player/Hitstop/combat.");
+            }
+
             VerifySingletons(warnings, errors);
             VerifyExclusiveAuthorities(warnings, errors);
-            VerifyPlayerAuthority(warnings, errors);
+
+            if (gameplayScene)
+            {
+                VerifyPlayerAuthority(warnings, errors);
+                VerifyFeedbackControllers(warnings, errors);
+            }
+
             VerifyEconomyAndSave(warnings, errors);
-            VerifyFeedbackControllers(warnings, errors);
             VerifySeedHierarchy(warnings, errors);
 
             if (errors.Count == 0 && warnings.Count == 0)
@@ -63,6 +75,25 @@ namespace TheLastSasak.Diagnostics
                 for (int i = 0; i < errors.Count; i++)
                     Debug.LogError($"[TLS Diagnostics][ERROR] {errors[i]}");
             }
+        }
+
+        static bool IsGameplayScene(string sceneName)
+        {
+            if (string.IsNullOrEmpty(sceneName))
+                return false;
+
+            // Menu / bootstrap / hub shells intentionally omit Player + combat presentation.
+            if (sceneName.Equals("MainMenu", System.StringComparison.OrdinalIgnoreCase) ||
+                sceneName.Equals("Boot", System.StringComparison.OrdinalIgnoreCase) ||
+                sceneName.Equals("Bootstrap", System.StringComparison.OrdinalIgnoreCase) ||
+                sceneName.Equals("Title", System.StringComparison.OrdinalIgnoreCase) ||
+                sceneName.Equals("Hub", System.StringComparison.OrdinalIgnoreCase) ||
+                sceneName.IndexOf("Menu", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return false;
+            }
+
+            return true;
         }
 
         [ContextMenu("1b. Run T-125 Quality Gate Harness")]
@@ -175,7 +206,7 @@ namespace TheLastSasak.Diagnostics
 
         private void VerifyEconomyAndSave(List<string> warnings, List<string> errors)
         {
-            if (SaveService.Instance == null && SaveSystem.Instance == null)
+            if (SaveService.Instance == null)
             {
                 warnings.Add("SaveService.Instance tidak ditemukan di scene ini.");
             }

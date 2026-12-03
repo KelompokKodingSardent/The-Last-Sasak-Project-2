@@ -75,7 +75,11 @@ namespace TheLastSasak.Items.Definitions
 
             if (icon == null)
             {
-                Debug.LogWarning($"[ItemDefinitionSO] '{name}' ({itemId}) belum memiliki Icon untuk UI.", this);
+                // Designer signal only — InventorySlotUI / ItemDetailUI / ArtifactCooldownUI already
+                // disable Image components when Icon is null, so runtime never throws on missing sprites.
+                Debug.LogWarning(
+                    $"[ItemDefinitionSO] '{name}' ({itemId}) belum memiliki Icon untuk UI (UI will hide the image).",
+                    this);
             }
         }
     }

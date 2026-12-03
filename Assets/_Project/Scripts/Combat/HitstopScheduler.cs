@@ -24,6 +24,7 @@ namespace TheLastSasak.Combat
 
         private readonly Dictionary<int, ActorHitstopState> _states = new Dictionary<int, ActorHitstopState>(32);
         private readonly List<int> _expiredScratch = new List<int>(8);
+        private readonly List<int> _keyScratch = new List<int>(32);
         private bool _bridgeRegistered;
         private System.Action<HitstopRequest> _legacyBridgeHandler;
 
@@ -81,13 +82,21 @@ namespace TheLastSasak.Combat
 
             float dt = Time.unscaledDeltaTime;
             _expiredScratch.Clear();
+            _keyScratch.Clear();
 
-            foreach (KeyValuePair<int, ActorHitstopState> pair in _states)
+            // Snapshot keys so Update never mutates the Dictionary while enumerating it.
+            foreach (int key in _states.Keys)
+                _keyScratch.Add(key);
+
+            for (int i = 0; i < _keyScratch.Count; i++)
             {
-                ActorHitstopState state = pair.Value;
+                int key = _keyScratch[i];
+                if (!_states.TryGetValue(key, out ActorHitstopState state))
+                    continue;
+
                 if (state.Actor == null || state.Animator == null)
                 {
-                    _expiredScratch.Add(pair.Key);
+                    _expiredScratch.Add(key);
                     continue;
                 }
 
@@ -95,11 +104,11 @@ namespace TheLastSasak.Combat
                 if (state.Remaining <= 0f)
                 {
                     RestoreAnimator(ref state);
-                    _expiredScratch.Add(pair.Key);
+                    _expiredScratch.Add(key);
                 }
                 else
                 {
-                    _states[pair.Key] = state;
+                    _states[key] = state;
                 }
             }
 
@@ -193,14 +202,20 @@ namespace TheLastSasak.Combat
 
             // Also clear any token-keyed entry pointing at this actor.
             _expiredScratch.Clear();
-            foreach (KeyValuePair<int, ActorHitstopState> pair in _states)
+            _keyScratch.Clear();
+            foreach (int key in _states.Keys)
+                _keyScratch.Add(key);
+
+            for (int i = 0; i < _keyScratch.Count; i++)
             {
-                if (pair.Value.Actor == actor)
-                {
-                    ActorHitstopState state = pair.Value;
-                    RestoreAnimator(ref state);
-                    _expiredScratch.Add(pair.Key);
-                }
+                int key = _keyScratch[i];
+                if (!_states.TryGetValue(key, out ActorHitstopState state))
+                    continue;
+                if (state.Actor != actor)
+                    continue;
+
+                RestoreAnimator(ref state);
+                _expiredScratch.Add(key);
             }
 
             for (int i = 0; i < _expiredScratch.Count; i++)
